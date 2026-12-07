@@ -33,3 +33,23 @@ def test_meaningful_change() -> None:
     original = fingerprint(doc)
     doc["spec"]["capabilities"][0]["success_criteria"] = ["different"]
     assert fingerprint(doc) != original
+
+
+def test_recovery_order_is_significant() -> None:
+    doc = json.loads((FIXTURES / "azure-scenario.json").read_text())
+    doc["spec"]["recovery_steps"] = [
+        {"id": "first", "seconds": 10, "duration_kind": "estimate",
+         "restoration": "infrastructure", "evidence": []},
+        {"id": "second", "seconds": 20, "duration_kind": "estimate",
+         "restoration": "business", "evidence": []},
+    ]
+    original = fingerprint(doc)
+    doc["spec"]["recovery_steps"].reverse()
+    assert fingerprint(doc) != original
+
+
+def test_execution_metadata_excluded() -> None:
+    doc = json.loads((FIXTURES / "report.json").read_text())
+    original = fingerprint(doc)
+    doc["execution_metadata"] = {"duration_ms": 100}
+    assert fingerprint(doc) == original

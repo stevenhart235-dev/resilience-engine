@@ -29,7 +29,7 @@ class ContractInputError(ValueError):
 def _unique_mapping(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     mapping: dict[str, Any] = {}
     for key, value in pairs:
-        if not isinstance(key, str) or key in mapping:
+        if not isinstance(key, str) or key == "<<" or key in mapping:
             raise ContractInputError(f"invalid or duplicate mapping key: {key!r}")
         mapping[key] = value
     return mapping
@@ -108,7 +108,7 @@ def parse_document(content: str, fmt: str) -> Any:
                 raise ContractInputError("YAML anchors, aliases and custom tags are unsupported")
             if isinstance(token, ScalarToken) and token.style is None:
                 scalar = token.value
-                if scalar == "<<" or re.fullmatch(
+                if scalar == "<<" or (re.fullmatch(r"(?i)(true|false|null|[+-]?\\d[\\d_]*(?:e[+-]?\\d+)?)", scalar) and not re.fullmatch(r"true|false|null|-?(0|[1-9][0-9]*)", scalar)) or re.fullmatch(
                     r"(?i)(yes|no|on|off|~|nan|infinity|[+-]?inf|\.nan|[+-]?\.inf|"
                     r"0[xob][0-9a-f]+|[0-9]+_[0-9_]+|0[0-9]+|"
                     r"[+-]?(?:0|[1-9][0-9]*)\.[0-9]+(?:[eE][+-]?[0-9]+)?)",
@@ -136,7 +136,8 @@ def parse_document(content: str, fmt: str) -> Any:
 
 
 def structurally_validate(document: Any) -> None:
-    if not isinstance(document, dict) or document.get("kind") not in KINDS:
+    if (not isinstance(document, dict) or not isinstance(document.get("kind"), str)
+            or document["kind"] not in KINDS):
         raise ContractInputError("document must have a supported kind")
     kind = document["kind"]
     with (files("resilience_engine") / "schemas" / f"{kind}.json").open("r", encoding="utf-8") as handle:

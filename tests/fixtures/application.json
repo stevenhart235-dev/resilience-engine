@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "kind": "application",
+  "id": "commerce",
+  "spec": {
+    "capabilities": [
+      {
+        "id": "browse",
+        "success_criteria": [
+          "catalog-returned"
+        ]
+      },
+      {
+        "id": "order",
+        "success_criteria": [
+          "order-durable"
+        ]
+      },
+      {
+        "id": "history",
+        "success_criteria": [
+          "history-returned"
+        ]
+      },
+      {
+        "id": "recommendations",
+        "success_criteria": [
+          "recommendations-returned"
+        ]
+      }
+    ]
+  }
+}

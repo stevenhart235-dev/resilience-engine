@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "kind": "objectives",
+  "id": "commerce-objectives",
+  "spec": {
+    "application": "commerce",
+    "objectives": [
+      {
+        "id": "browse-availability",
+        "capability": "browse",
+        "kind": "availability",
+        "basis": "time",
+        "window_seconds": 2592000,
+        "target_probability": "0.9995",
+        "success_criteria": [
+          "catalog-returned"
+        ]
+      },
+      {
+        "id": "browse-rto",
+        "capability": "browse",
+        "kind": "rto",
+        "target_seconds": 1800
+      },
+      {
+        "id": "browse-rpo",
+        "capability": "browse",
+        "kind": "rpo",
+        "target_seconds": 3600,
+        "data_scope": "catalog records"
+      },
+      {
+        "id": "order-availability",
+        "capability": "order",
+        "kind": "availability",
+        "basis": "time",
+        "window_seconds": 2592000,
+        "target_probability": "0.9999",
+        "success_criteria": [
+          "order-durable"
+        ]
+      },
+      {
+        "id": "order-rto",
+        "capability": "order",
+        "kind": "rto",
+        "target_seconds": 300
+      },
+      {
+        "id": "order-rpo",
+        "capability": "order",
+        "kind": "rpo",
+        "target_seconds": 0,
+        "data_scope": "acknowledged orders"
+      },
+      {
+        "id": "history-availability",
+        "capability": "history",
+        "kind": "availability",
+        "basis": "time",
+        "window_seconds": 2592000,
+        "target_probability": "0.999",
+        "success_criteria": [
+          "history-returned"
+        ]
+      },
+      {
+        "id": "history-rto",
+        "capability": "history",
+        "kind": "rto",
+        "target_seconds": 3600
+      },
+      {
+        "id": "history-rpo",
+        "capability": "history",
+        "kind": "rpo",
+        "target_seconds": 300,
+        "data_scope": "durable order history"
+      },
+      {
+        "id": "recommendations-availability",
+        "capability": "recommendations",
+        "kind": "availability",
+        "basis": "time",
+        "window_seconds": 2592000,
+        "target_probability": "0.99",
+        "success_criteria": [
+          "recommendations-returned"
+        ]
+      },
+      {
+        "id": "recommendations-rto",
+        "capability": "recommendations",
+        "kind": "rto",
+        "target_seconds": 14400
+      }
+    ]
+  }
+}

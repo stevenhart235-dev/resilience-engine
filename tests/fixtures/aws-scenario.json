@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "kind": "scenario",
+  "id": "aws-zone-loss",
+  "spec": {
+    "architecture": "aws-multizone",
+    "failed_components": [],
+    "failed_domains": [
+      "zone-a"
+    ],
+    "unknown_components": [
+      "database"
+    ],
+    "recovery_steps": [],
+    "recovery_observations": [
+      {
+        "capability": "order",
+        "duration_seconds": null,
+        "duration_kind": "unknown",
+        "business_verified": false,
+        "data_scope": "acknowledged orders",
+        "data_loss_seconds": null,
+        "loss_kind": "unknown",
+        "evidence": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "kind": "analytical_reference_only",
+  "status": "test-vectors-not-evaluator",
+  "cases": [
+    {
+      "id": "math-01",
+      "description": "3 independent 99.9% in series",
+      "expected": "0.997002999"
+    },
+    {
+      "id": "math-02",
+      "description": "2 independent 99.9% in parallel",
+      "expected": "0.999999"
+    },
+    {
+      "id": "math-03",
+      "description": "2 redundant APIs shared 99.95% database",
+      "expected": "0.9994990005"
+    },
+    {
+      "id": "math-04",
+      "description": "unknown dependence OR bounds",
+      "lower": "0.999",
+      "upper": "1"
+    },
+    {
+      "id": "math-05",
+      "description": "unknown dependence AND bounds",
+      "lower": "0.998",
+      "upper": "0.999"
+    },
+    {
+      "id": "math-06",
+      "description": "repeated required identity",
+      "expected": "0.999"
+    },
+    {
+      "id": "math-07",
+      "description": "repeated sufficient identity",
+      "expected": "0.999"
+    },
+    {
+      "id": "math-08",
+      "description": "required zero dominates",
+      "expected": "0"
+    },
+    {
+      "id": "math-09",
+      "description": "alternative one dominates",
+      "expected": "1"
+    },
+    {
+      "id": "math-10",
+      "description": "unsupported overlap declined",
+      "expected": "unsupported"
+    },
+    {
+      "id": "math-11",
+      "description": "30 day 99.99% error budget minutes",
+      "expected": "4.32"
+    },
+    {
+      "id": "math-12",
+      "description": "1M occurrences 99.9% error budget",
+      "expected": "1000"
+    },
+    {
+      "id": "math-13",
+      "description": "480s restore exceeds 300s RTO",
+      "expected": "not_satisfied_under_model"
+    },
+    {
+      "id": "math-14",
+      "description": "unknown RPO",
+      "expected": "indeterminate"
+    },
+    {
+      "id": "math-15",
+      "description": "rounded value must not override exact comparison",
+      "expected": "not_satisfied_under_model"
+    }
+  ]
+}

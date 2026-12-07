@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "kind": "pattern_catalog",
+  "id": "patterns",
+  "spec": {
+    "version": "0.0-draft",
+    "patterns": [
+      {
+        "id": "pat-01",
+        "name": "Compute redundancy",
+        "category": "infrastructure",
+        "triggers": [
+          "One compute instance is a single point of failure"
+        ],
+        "prerequisites": [
+          "Sufficient independent capacity and routing"
+        ],
+        "contraindications": [
+          "Shared database or identity still limits capability"
+        ],
+        "technologies": [
+          "App Service zone redundancy",
+          "ECS service across Availability Zones"
+        ],
+        "tradeoffs": [
+          "Additional cost and coordination"
+        ],
+        "verification": [
+          "Exercise instance loss and verify business request success"
+        ]
+      }
+    ]
+  }
+}

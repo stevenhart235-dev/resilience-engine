@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "kind": "evaluation_report",
+  "id": "illustrative-report",
+  "result": {
+    "engine_version": "0.0.0-draft-not-evaluator",
+    "input_fingerprint": "sha256:illustrative-not-computed",
+    "catalog_fingerprints": {
+      "azure-catalog": "sha256:illustrative-not-computed"
+    },
+    "evidence": [],
+    "findings": [
+      {
+        "code": "SYNTHETIC_ONLY",
+        "message": "Illustrative contract example. No evaluation executed."
+      }
+    ],
+    "recommendations": [],
+    "capability_states": [
+      {
+        "id": "order-state",
+        "capability": "order",
+        "scenario": "azure-zone-loss",
+        "state": "unknown",
+        "evidence": [],
+        "explanation": "Application and business recovery are not established by a zone failure assumption."
+      }
+    ],
+    "objective_results": [
+      {
+        "id": "order-rto-result",
+        "capability_state": "order-state",
+        "objective": "order-rto",
+        "outcome": "indeterminate",
+        "method_status": "insufficient_evidence",
+        "evidence": [],
+        "explanation": "No supported maximum recovery duration or business verification."
+      }
+    ]
+  }
+}

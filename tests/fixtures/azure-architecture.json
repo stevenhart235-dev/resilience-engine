@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0",
+  "kind": "architecture",
+  "id": "azure-multizone",
+  "metadata": {
+    "description": "Illustrative AZURE commerce topology; NOT provider-verified"
+  },
+  "spec": {
+    "application": "commerce",
+    "components": [
+      {
+        "id": "gateway",
+        "kind": "infrastructure",
+        "domains": [
+          "region",
+          "shared-dns"
+        ],
+        "profile": "gateway"
+      },
+      {
+        "id": "database",
+        "kind": "infrastructure",
+        "domains": [
+          "region"
+        ],
+        "profile": "database",
+        "operation_dependencies": [
+          {
+            "operation": "connect",
+            "requires": {
+              "ref": "identity"
+            }
+          }
+        ]
+      },
+      {
+        "id": "queue",
+        "kind": "infrastructure",
+        "domains": [
+          "region"
+        ],
+        "profile": "queue"
+      },
+      {
+        "id": "storage",
+        "kind": "infrastructure",
+        "domains": [
+          "region"
+        ],
+        "profile": "storage"
+      },
+      {
+        "id": "identity",
+        "kind": "infrastructure",
+        "domains": [
+          "region"
+        ],
+        "profile": "identity"
+      },
+      {
+        "id": "secrets",
+        "kind": "infrastructure",
+        "domains": [
+          "region"
+        ],
+        "profile": "secrets"
+      },
+      {
+        "id": "api-a",
+        "kind": "application",
+        "domains": [
+          "zone-a",
+          "release"
+        ],
+        "profile": "compute",
+        "requires": {
+          "all_of": [
+            {
+              "ref": "database"
+            },
+            {
+              "ref": "identity"
+            },
+            {
+              "ref": "secrets"
+            }
+          ]
+        }
+      },
+      {
+        "id": "api-b",
+        "kind": "application",
+        "domains": [
+          "zone-b",
+          "release"
+        ],
+        "profile": "compute",
+        "requires": {
+          "all_of": [
+            {
+              "ref": "database"
+            },
+            {
+              "ref": "identity"
+            },
+            {
+              "ref": "secrets"
+            }
+          ]
+        }
+      },
+      {
+        "id": "payment",
+        "kind": "external",
+        "domains": []
+      },
+      {
+        "id": "recommendation-service",
+        "kind": "application",
+        "domains": [
+          "release"
+        ]
+      }
+    ],
+    "bindings": [
+      {
+        "capability": "browse",
+        "required": {
+          "all_of": [
+            {
+              "ref": "gateway"
+            },
+            {
+              "any_of": [
+                {
+                  "ref": "api-a"
+                },
+                {
+                  "ref": "api-b"
+                }
+              ]
+            }
+          ]
+        },
+        "optional": [
+          "recommendation-service",
+          "storage"
+        ],
+        "degraded_states": [
+          {
+            "id": "without-recommendations",
+            "unavailable": [
+              "recommendation-service"
+            ],
+            "satisfied_criteria": [
+              "catalog-returned"
+            ],
+            "availability_success": true
+          }
+        ]
+      },
+      {
+        "capability": "order",
+        "required": {
+          "all_of": [
+            {
+              "ref": "gateway"
+            },
+            {
+              "any_of": [
+                {
+                  "ref": "api-a"
+                },
+                {
+                  "ref": "api-b"
+                }
+              ]
+            },
+            {
+              "ref": "payment"
+            },
+            {
+              "ref": "queue"
+            }
+          ]
+        },
+        "optional": [],
+        "degraded_states": []
+      },
+      {
+        "capability": "history",
+        "required": {
+          "all_of": [
+            {
+              "ref": "gateway"
+            },
+            {
+              "any_of": [
+                {
+                  "ref": "api-a"
+                },
+                {
+                  "ref": "api-b"
+                }
+              ]
+            }
+          ]
+        },
+        "optional": [],
+        "degraded_states": []
+      },
+      {
+        "capability": "recommendations",
+        "required": {
+          "all_of": [
+            {
+              "ref": "gateway"
+            },
+            {
+              "any_of": [
+                {
+                  "ref": "api-a"
+                },
+                {
+                  "ref": "api-b"
+                }
+              ]
+            },
+            {
+              "ref": "recommendation-service"
+            }
+          ]
+        },
+        "optional": [],
+        "degraded_states": []
+      }
+    ],
+    "failure_domains": [
+      {
+        "id": "region",
+        "kind": "region"
+      },
+      {
+        "id": "zone-a",
+        "kind": "zone",
+        "parent": "region"
+      },
+      {
+        "id": "zone-b",
+        "kind": "zone",
+        "parent": "region"
+      },
+      {
+        "id": "release",
+        "kind": "software-release"
+      },
+      {
+        "id": "shared-dns",
+        "kind": "dns"
+      }
+    ],
+    "assumptions": [],
+    "evidence": []
+  }
+}

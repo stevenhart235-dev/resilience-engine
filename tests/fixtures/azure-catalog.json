@@ -1,0 +1,292 @@
+{
+  "schema_version": "1.0",
+  "kind": "provider_catalog",
+  "id": "azure-catalog",
+  "spec": {
+    "version": "0.0-draft",
+    "provider": "azure",
+    "profiles": [
+      {
+        "id": "gateway",
+        "service": "Azure Front Door",
+        "configuration": {
+          "configuration-verified": false
+        },
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "regional",
+        "failover": {
+          "initiation": "automatic",
+          "routing": "proxy",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": {},
+        "status": "illustrative",
+        "evidence": [],
+        "operations": [
+          "read",
+          "write"
+        ]
+      },
+      {
+        "id": "database",
+        "service": "Azure PostgreSQL Flexible Server",
+        "configuration": {
+          "configuration-verified": false
+        },
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "synchronous",
+          "scope": "zone",
+          "data": "records"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": {},
+        "status": "illustrative",
+        "evidence": [],
+        "operations": [
+          "read",
+          "write"
+        ]
+      },
+      {
+        "id": "queue",
+        "service": "Azure Service Bus",
+        "configuration": {
+          "configuration-verified": false
+        },
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "metadata-only",
+          "scope": "unknown",
+          "data": "metadata"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": {},
+        "status": "illustrative",
+        "evidence": [],
+        "operations": [
+          "read",
+          "write"
+        ]
+      },
+      {
+        "id": "storage",
+        "service": "Azure Blob Storage",
+        "configuration": {
+          "configuration-verified": false
+        },
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": {},
+        "status": "illustrative",
+        "evidence": [],
+        "operations": [
+          "read",
+          "write"
+        ]
+      },
+      {
+        "id": "identity",
+        "service": "Microsoft Entra Managed Identity",
+        "configuration": {
+          "configuration-verified": false
+        },
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "unknown",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": {},
+        "status": "illustrative",
+        "evidence": [],
+        "operations": [
+          "read",
+          "write"
+        ]
+      },
+      {
+        "id": "secrets",
+        "service": "Azure Key Vault",
+        "configuration": {
+          "configuration-verified": false
+        },
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "unknown",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": {},
+        "status": "illustrative",
+        "evidence": [],
+        "operations": [
+          "read",
+          "write"
+        ]
+      },
+      {
+        "id": "compute",
+        "service": "Azure App Service",
+        "configuration": {
+          "configuration-verified": false
+        },
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": {},
+        "status": "illustrative",
+        "evidence": [],
+        "operations": [
+          "read",
+          "write"
+        ]
+      }
+    ],
+    "evidence": []
+  }
+}

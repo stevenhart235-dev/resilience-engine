@@ -111,7 +111,7 @@ def parse_document(content: str, fmt: str) -> Any:
                 if scalar == "<<" or re.fullmatch(
                     r"(?i)(yes|no|on|off|~|\.nan|[+-]?\.inf|"
                     r"0[xob][0-9a-f]+|[0-9]+_[0-9_]+|0[0-9]+|"
-                    r"[+-]?(?:0|[1-9][0-9]*)\\.[0-9]+(?:[eE][+-]?[0-9]+)?)",
+                    r"[+-]?(?:0|[1-9][0-9]*)\.[0-9]+(?:[eE][+-]?[0-9]+)?)",
                     scalar,
                 ):
                     raise ContractInputError(f"ambiguous YAML scalar: {scalar}")

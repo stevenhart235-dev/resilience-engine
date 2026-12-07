@@ -21,16 +21,16 @@ def serialize(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
-def normalize(value: Any, key: str = "") -> Any:
+def normalize(value: Any, key: str = "", path: tuple[str, ...] = ()) -> Any:
     if isinstance(value, dict):
         # Free-form configuration and metadata are not decimal-typed schema fields.
         if key in ("configuration", "metadata", "findings", "catalog_fingerprints"):
             return value
-        return {k: normalize(v, k) for k, v in value.items()}
+        return {k: normalize(v, k, (*path, k)) for k, v in value.items()}
     if isinstance(value, list):
-        items = [normalize(v) for v in value]
-        return sorted(items, key=serialize) if key in UNORDERED else items
-    if isinstance(value, str) and key in DECIMALS and "." in value:
+        items = [normalize(v, path=(*path, "*")) for v in value]
+        return sorted(items, key=serialize) if key in UNORDERED and path[:1] in (("spec",), ("result",)) else items
+    if isinstance(value, str) and key in DECIMALS and path[:1] in (("spec",), ("result",)) and "." in value:
         return value.rstrip("0").rstrip(".")
     return value
 

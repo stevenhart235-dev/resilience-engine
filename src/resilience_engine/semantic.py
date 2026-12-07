@@ -77,6 +77,11 @@ def validate_bundle(app: Any, objectives: Any, arch: Any, scenario: Any, catalog
         subset(x.get("evidence", []), ev)
         if "profile" in x:
             subset([x["profile"]], profiles)
+            for requirement in profiles[x["profile"]]["prerequisites"]:
+                key = requirement["key"]
+                config = x.get("configuration", {})
+                if key in config and type(config[key]) is not type(requirement["equals"]):
+                    raise ContractInputError("provider prerequisite configuration type mismatch")
         dependencies = refs(x["requires"]) if "requires" in x else set()
         for op in index(x.get("operation_dependencies", []), "operation").values():
             dependencies.update(refs(op["requires"]))

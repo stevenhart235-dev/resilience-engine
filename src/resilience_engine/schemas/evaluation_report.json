@@ -256,15 +256,17 @@
                 "properties": {
                   "numerator": {
                     "type": "string",
-                    "pattern": "^(?:0|[1-9][0-9]*)$"
+                    "pattern": "^(?:0|[1-9][0-9]*)$",
+                    "maxLength": 4096
                   },
                   "denominator": {
                     "type": "string",
-                    "pattern": "^[1-9][0-9]*$"
+                    "pattern": "^[1-9][0-9]*$",
+                    "maxLength": 4096
                   },
                   "decimal": {
                     "type": "string",
-                    "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,18})?$"
+                    "pattern": "^(?:0(?:\\.[0-9]{1,18})?|1(?:\\.0{1,18})?)$"
                   }
                 },
                 "required": [
@@ -282,15 +284,17 @@
                     "properties": {
                       "numerator": {
                         "type": "string",
-                        "pattern": "^(?:0|[1-9][0-9]*)$"
+                        "pattern": "^(?:0|[1-9][0-9]*)$",
+                        "maxLength": 4096
                       },
                       "denominator": {
                         "type": "string",
-                        "pattern": "^[1-9][0-9]*$"
+                        "pattern": "^[1-9][0-9]*$",
+                        "maxLength": 4096
                       },
                       "decimal": {
                         "type": "string",
-                        "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,18})?$"
+                        "pattern": "^(?:0(?:\\.[0-9]{1,18})?|1(?:\\.0{1,18})?)$"
                       }
                     },
                     "required": [
@@ -305,15 +309,17 @@
                     "properties": {
                       "numerator": {
                         "type": "string",
-                        "pattern": "^(?:0|[1-9][0-9]*)$"
+                        "pattern": "^(?:0|[1-9][0-9]*)$",
+                        "maxLength": 4096
                       },
                       "denominator": {
                         "type": "string",
-                        "pattern": "^[1-9][0-9]*$"
+                        "pattern": "^[1-9][0-9]*$",
+                        "maxLength": 4096
                       },
                       "decimal": {
                         "type": "string",
-                        "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,18})?$"
+                        "pattern": "^(?:0(?:\\.[0-9]{1,18})?|1(?:\\.0{1,18})?)$"
                       }
                     },
                     "required": [

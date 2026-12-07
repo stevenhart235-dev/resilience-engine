@@ -52,14 +52,8 @@
                 "minLength": 1
               },
               "configuration": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": [
-                    "string",
-                    "integer",
-                    "boolean"
-                  ]
-                }
+                "type": "string",
+                "minLength": 1
               },
               "prerequisites": {
                 "type": "array",
@@ -83,7 +77,8 @@
                     "equals"
                   ],
                   "additionalProperties": false
-                }
+                },
+                "uniqueItems": true
               },
               "failure_exposure": {
                 "type": "array",
@@ -190,7 +185,34 @@
                 }
               },
               "sla": {
-                "type": "object"
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "commitment": {
+                        "type": "string",
+                        "pattern": "^(?:0(?:\\.[0-9]{1,18})?|1(?:\\.0{1,18})?)$"
+                      },
+                      "measurement": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "commitment",
+                      "measurement",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               },
               "status": {
                 "enum": [
@@ -206,11 +228,42 @@
                 }
               },
               "operations": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
+                "type": "object",
+                "properties": {
+                  "standby_read": {
+                    "enum": [
+                      "supported",
+                      "unsupported",
+                      "unknown",
+                      "not-applicable"
+                    ]
+                  },
+                  "standby_write": {
+                    "enum": [
+                      "supported",
+                      "unsupported",
+                      "unknown",
+                      "not-applicable"
+                    ]
+                  },
+                  "active_read": {
+                    "enum": [
+                      "supported",
+                      "unsupported",
+                      "unknown",
+                      "not-applicable"
+                    ]
+                  }
+                },
+                "required": [
+                  "standby_read",
+                  "standby_write"
+                ],
+                "additionalProperties": false
+              },
+              "review_date": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "required": [

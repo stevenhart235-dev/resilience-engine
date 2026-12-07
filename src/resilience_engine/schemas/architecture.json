@@ -104,6 +104,10 @@
                     "integer",
                     "boolean"
                   ]
+                },
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,79}$"
                 }
               },
               "operation_dependencies": {
@@ -124,7 +128,8 @@
                     "requires"
                   ],
                   "additionalProperties": false
-                }
+                },
+                "uniqueItems": true
               }
             },
             "required": [

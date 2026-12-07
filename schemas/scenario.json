@@ -64,31 +64,39 @@
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9-]{0,79}$"
               },
-              "phase": {
-                "enum": [
-                  "detect",
-                  "decide",
-                  "restore",
-                  "route",
-                  "verify"
-                ]
-              },
-              "duration_seconds": {
+              "seconds": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "duration_kind": {
+                "enum": [
+                  "estimate",
+                  "typical",
+                  "upper-bound",
+                  "measured"
+                ]
+              },
+              "restoration": {
+                "enum": [
+                  "infrastructure",
+                  "application",
+                  "business"
+                ]
               },
               "evidence": {
                 "type": "array",
                 "items": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9-]{0,79}$"
-                }
+                },
+                "uniqueItems": true
               }
             },
             "required": [
               "id",
-              "phase",
-              "duration_seconds",
+              "seconds",
+              "duration_kind",
+              "restoration",
               "evidence"
             ],
             "additionalProperties": false
@@ -147,14 +155,16 @@
                 "items": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9-]{0,79}$"
-                }
+                },
+                "uniqueItems": true
               },
               "claims": {
                 "type": "array",
                 "items": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9-]{0,79}$"
-                }
+                },
+                "uniqueItems": true
               }
             },
             "required": [
@@ -168,7 +178,8 @@
               "evidence"
             ],
             "additionalProperties": false
-          }
+          },
+          "uniqueItems": true
         }
       },
       "required": [

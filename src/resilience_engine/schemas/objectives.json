@@ -77,7 +77,8 @@
                 "items": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9-]{0,79}$"
-                }
+                },
+                "minItems": 1
               },
               "target_seconds": {
                 "type": "integer",
@@ -105,7 +106,177 @@
               "capability",
               "kind"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "availability"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "basis",
+                    "window_seconds",
+                    "target_probability",
+                    "success_criteria"
+                  ],
+                  "properties": {
+                    "target_seconds": false,
+                    "target_value": false,
+                    "unit": false,
+                    "data_scope": false,
+                    "requirement": false
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "rto"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "target_seconds"
+                  ],
+                  "properties": {
+                    "basis": false,
+                    "window_seconds": false,
+                    "target_probability": false,
+                    "success_criteria": false,
+                    "target_value": false,
+                    "unit": false,
+                    "data_scope": false,
+                    "requirement": false
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "rpo"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "target_seconds",
+                    "data_scope"
+                  ],
+                  "properties": {
+                    "basis": false,
+                    "window_seconds": false,
+                    "target_probability": false,
+                    "success_criteria": false,
+                    "target_value": false,
+                    "unit": false,
+                    "requirement": false
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "latency"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "target_value",
+                    "unit"
+                  ],
+                  "properties": {
+                    "basis": false,
+                    "window_seconds": false,
+                    "target_probability": false,
+                    "success_criteria": false,
+                    "target_seconds": false,
+                    "data_scope": false,
+                    "requirement": false
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "throughput"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "target_value",
+                    "unit"
+                  ],
+                  "properties": {
+                    "basis": false,
+                    "window_seconds": false,
+                    "target_probability": false,
+                    "success_criteria": false,
+                    "target_seconds": false,
+                    "data_scope": false,
+                    "requirement": false
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "cost"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "target_value",
+                    "unit"
+                  ],
+                  "properties": {
+                    "basis": false,
+                    "window_seconds": false,
+                    "target_probability": false,
+                    "success_criteria": false,
+                    "target_seconds": false,
+                    "data_scope": false,
+                    "requirement": false
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "security"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "requirement"
+                  ],
+                  "properties": {
+                    "basis": false,
+                    "window_seconds": false,
+                    "target_probability": false,
+                    "success_criteria": false,
+                    "target_seconds": false,
+                    "target_value": false,
+                    "unit": false,
+                    "data_scope": false
+                  }
+                }
+              }
+            ]
           }
         }
       },

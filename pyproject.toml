@@ -13,7 +13,7 @@ authors = [{name = "Resilience Engine contributors"}]
 dependencies = ["PyYAML>=6,<7", "jsonschema>=4.23,<5"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "hypothesis>=6", "ruff>=0.8", "mypy>=1.13", "build>=1.2"]
+dev = ["pytest>=8,<10", "hypothesis>=6", "ruff>=0.8", "mypy>=1.13", "types-PyYAML>=6", "types-jsonschema>=4", "build>=1.2"]
 
 [project.scripts]
 resilience-engine = "resilience_engine.cli:main"

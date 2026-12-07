@@ -108,10 +108,11 @@ def parse_document(content: str, fmt: str) -> Any:
                 raise ContractInputError("YAML anchors, aliases and custom tags are unsupported")
             if isinstance(token, ScalarToken) and token.style is None:
                 scalar = token.value
-                if scalar == "<<" or (re.fullmatch(r"(?i)(true|false|null|[+-]?\\d[\\d_]*(?:e[+-]?\\d+)?)", scalar) and not re.fullmatch(r"true|false|null|-?(0|[1-9][0-9]*)", scalar)) or re.fullmatch(
+                if scalar == "<<" or (re.fullmatch(r"(?i)(true|false|null|[+-]?\d[\d_]*(?:e[+-]?\d+)?)", scalar) and not re.fullmatch(r"true|false|null|-?(0|[1-9][0-9]*)", scalar)) or re.fullmatch(
                     r"(?i)(yes|no|on|off|~|nan|infinity|[+-]?inf|\.nan|[+-]?\.inf|"
                     r"0[xob][0-9a-f]+|[0-9]+_[0-9_]+|0[0-9]+|"
-                    r"[+-]?(?:0|[1-9][0-9]*)\.[0-9]+(?:[eE][+-]?[0-9]+)?)",
+                    r"[+-]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|"
+                    r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[Tt ].*)?)",
                     scalar,
                 ):
                     raise ContractInputError(f"ambiguous YAML scalar: {scalar}")

@@ -4,16 +4,13 @@
   "id": "illustrative-report",
   "result": {
     "engine_version": "0.0.0-draft-not-evaluator",
-    "input_fingerprint": "sha256:illustrative-not-computed",
+    "input_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
     "catalog_fingerprints": {
-      "azure-catalog": "sha256:illustrative-not-computed"
+      "azure-catalog": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
     },
     "evidence": [],
     "findings": [
-      {
-        "code": "SYNTHETIC_ONLY",
-        "message": "Illustrative contract example. No evaluation executed."
-      }
+      "Synthetic placeholder hashes; no evaluation executed."
     ],
     "recommendations": [],
     "capability_states": [

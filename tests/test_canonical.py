@@ -23,8 +23,9 @@ def test_capability_order(order: list[int]) -> None:
 def test_yaml_json_equivalence() -> None:
     doc = json.loads((FIXTURES / "objectives.json").read_text())
     assert fingerprint(parse_document(yaml.safe_dump(doc), "yaml")) == fingerprint(doc)
+    original = fingerprint(doc)
     doc["spec"]["objectives"][0]["target_probability"] += "0"
-    assert fingerprint(parse_document(json.dumps(doc), "json")) == fingerprint(doc)
+    assert fingerprint(parse_document(json.dumps(doc), "json")) == original
 
 
 def test_meaningful_change() -> None:

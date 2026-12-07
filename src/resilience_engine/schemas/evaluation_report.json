@@ -36,13 +36,13 @@
         },
         "input_fingerprint": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "catalog_fingerprints": {
           "type": "object",
           "additionalProperties": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^sha256:[0-9a-f]{64}$"
           }
         },
         "evidence": {
@@ -77,53 +77,6 @@
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9-]{0,79}$"
                 }
-              },
-              "recovery_claim": {
-                "type": "object",
-                "properties": {
-                  "scenario": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9-]{0,79}$"
-                  },
-                  "capability": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9-]{0,79}$"
-                  },
-                  "metric": {
-                    "enum": [
-                      "duration",
-                      "data-loss",
-                      "business-success"
-                    ]
-                  },
-                  "value": {
-                    "type": [
-                      "integer",
-                      "boolean"
-                    ]
-                  },
-                  "kind": {
-                    "enum": [
-                      "estimate",
-                      "typical",
-                      "upper-bound",
-                      "measured"
-                    ]
-                  },
-                  "data_scope": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "scenario",
-                  "capability",
-                  "metric",
-                  "value",
-                  "kind",
-                  "data_scope"
-                ],
-                "additionalProperties": false
               }
             },
             "required": [
@@ -137,7 +90,8 @@
         "findings": {
           "type": "array",
           "items": {
-            "type": "object"
+            "type": "string",
+            "minLength": 1
           }
         },
         "recommendations": {
@@ -149,13 +103,22 @@
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9-]{0,79}$"
               },
-              "reason": {
+              "applicability": {
+                "enum": [
+                  "applicable",
+                  "conditional",
+                  "inapplicable"
+                ]
+              },
+              "explanation": {
                 "type": "string",
                 "minLength": 1
               }
             },
             "required": [
-              "pattern"
+              "pattern",
+              "applicability",
+              "explanation"
             ],
             "additionalProperties": false
           }
@@ -206,7 +169,8 @@
               "explanation"
             ],
             "additionalProperties": false
-          }
+          },
+          "uniqueItems": true
         },
         "objective_results": {
           "type": "array",
@@ -347,7 +311,8 @@
               "explanation"
             ],
             "additionalProperties": false
-          }
+          },
+          "uniqueItems": true
         }
       },
       "required": [
@@ -360,6 +325,21 @@
         "capability_states",
         "objective_results"
       ],
+      "additionalProperties": false
+    },
+    "execution_metadata": {
+      "type": "object",
+      "properties": {
+        "generated_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [],
       "additionalProperties": false
     }
   },

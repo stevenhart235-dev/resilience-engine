@@ -12,7 +12,8 @@ UNORDERED = frozenset({
     "failed_components", "failed_domains", "unknown_components", "all_of", "any_of",
     "inputs", "prerequisites", "operation_dependencies", "claims", "degraded_states",
     "operations", "failure_exposure", "application_requirements", "recovery_limitations",
-    "recovery_observations",
+    "recovery_observations", "findings", "recommendations", "triggers",
+    "contraindications", "technologies", "tradeoffs",
 })
 DECIMALS = frozenset({"probability", "target_probability", "target_value", "decimal", "commitment"})
 
@@ -24,7 +25,7 @@ def serialize(value: Any) -> str:
 def normalize(value: Any, key: str = "", path: tuple[str, ...] = ()) -> Any:
     if isinstance(value, dict):
         # Free-form configuration and metadata are not decimal-typed schema fields.
-        if key in ("configuration", "metadata", "findings", "catalog_fingerprints"):
+        if key in ("configuration", "metadata", "catalog_fingerprints"):
             return value
         return {k: normalize(v, k, (*path, k)) for k, v in value.items()}
     if isinstance(value, list):

@@ -6,7 +6,11 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from resilience_engine.contract_inputs import ContractInputError, parse_document, structurally_validate
+from resilience_engine.contract_inputs import (
+    ContractInputError,
+    parse_document,
+    structurally_validate,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SCHEMAS = Path(__file__).resolve().parents[1] / "schemas"

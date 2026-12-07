@@ -115,8 +115,12 @@ def parse_document(content: str, fmt: str) -> Any:
                     scalar,
                 ):
                     raise ContractInputError(f"ambiguous YAML scalar: {scalar}")
-        from yaml.events import MappingEndEvent, MappingStartEvent
-        from yaml.events import SequenceEndEvent, SequenceStartEvent
+        from yaml.events import (
+            MappingEndEvent,
+            MappingStartEvent,
+            SequenceEndEvent,
+            SequenceStartEvent,
+        )
 
         depth = 0
         for event in yaml.parse(content):

@@ -14,6 +14,7 @@ from .contract_inputs import (
     parse_document,
     structurally_validate,
 )
+from .comparison import compare_bundles, render_comparison
 from .report import build_report, render_text
 from .report_contract import validate_report
 from .semantic import validate_bundle
@@ -57,23 +58,19 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     if args.command != "validate":
         try:
-            groups = [docs] if args.command == "evaluate" else [docs[i:i+5] for i in range(0, len(docs), 5)]
-            if args.command == "compare" and len(groups) < 2:
-                raise ContractInputError("compare requires at least two five-document bundles")
-            reports = []
-            for group in groups:
-                by_kind = {doc["kind"]: doc for doc in group}
-                required = ("application", "objectives", "architecture", "scenario", "provider_catalog")
-                if len(by_kind) != len(group) or not set(required) <= by_kind.keys() or by_kind.keys() - set(required) - {"pattern_catalog"}:
-                    raise ContractInputError("evaluation requires one document of each required kind")
-                reports.append(build_report(*(by_kind[k] for k in required), by_kind.get("pattern_catalog")))
             if args.command == "compare":
-                reports.sort(key=lambda report: report["id"])
-                conclusion = "No preferred candidate established; compare objective outcomes and evidence."
-                print(json.dumps({"reports": reports, "conclusion": conclusion}, sort_keys=True)
-                      if args.format == "json" else conclusion + "\n" + "\n\n".join(render_text(r) for r in reports))
+                if len(docs) < 10 or len(docs) % 5:
+                    raise ContractInputError("compare requires complete five-document bundles")
+                comparison = compare_bundles([docs[i:i+5] for i in range(0, len(docs), 5)])
+                print(json.dumps(comparison, sort_keys=True) if args.format == "json" else render_comparison(comparison))
             else:
-                print(json.dumps(reports[0], sort_keys=True) if args.format == "json" else render_text(reports[0]))
+                by_kind = {doc["kind"]: doc for doc in docs}
+                required_kinds = {"application", "objectives", "architecture", "scenario", "provider_catalog"}
+                if len(by_kind) != len(docs) or not required_kinds <= by_kind.keys() or by_kind.keys() - required_kinds - {"pattern_catalog"}:
+                    raise ContractInputError("evaluation requires one document of each required kind")
+                report = build_report(by_kind["application"], by_kind["objectives"], by_kind["architecture"],
+                                      by_kind["scenario"], by_kind["provider_catalog"], by_kind.get("pattern_catalog"))
+                print(json.dumps(report, sort_keys=True) if args.format == "json" else render_text(report))
             return 0
         except ContractInputError as error:
             print(f"SEM_ERROR: {error}", file=sys.stderr)

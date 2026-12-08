@@ -153,3 +153,21 @@ def test_incompatible_comparison_and_isolation() -> None:
     assert baseline in comparison["reports"]
     assert build_report(*azure) == baseline
     assert comparison == compare_bundles([list(aws), list(azure)])
+
+
+@pytest.mark.parametrize("provider", ["azure", "aws"])
+def test_prop12_no_volatile_execution_metadata(provider: str, capsys: pytest.CaptureFixture[str]) -> None:
+    args = ["evaluate", *paths(provider), "--format", "json"]
+    assert main(args) == 0
+    first = capsys.readouterr().out.encode("utf-8")
+    report = json.loads(first)
+    assert "execution_metadata" not in report
+    assert "execution_metadata" not in report["result"]
+    for key in ("generated_at", "duration_ms"):
+        assert key not in report and key not in report["result"]
+    assert main(args) == 0
+    assert capsys.readouterr().out.encode("utf-8") == first
+    assert main(["evaluate", *paths(provider)]) == 0
+    text = capsys.readouterr().out.encode("utf-8")
+    assert main(["evaluate", *paths(provider)]) == 0
+    assert capsys.readouterr().out.encode("utf-8") == text

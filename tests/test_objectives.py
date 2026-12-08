@@ -1,6 +1,7 @@
 from fractions import Fraction
 
 import pytest
+from test_scenario import bundle
 
 from resilience_engine.objectives import (
     FAIL,
@@ -12,7 +13,6 @@ from resilience_engine.objectives import (
     evaluate_recovery_sequence,
 )
 from resilience_engine.probability import Result
-from test_scenario import bundle
 
 
 def test_exact_threshold_and_budgets() -> None:

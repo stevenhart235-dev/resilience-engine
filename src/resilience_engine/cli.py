@@ -1,4 +1,4 @@
-"""Stage 1 CLI. Unsupported evaluation is explicit and never silently simulated."""
+"""Offline validation, evaluation and comparison."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +14,7 @@ from .contract_inputs import (
     parse_document,
     structurally_validate,
 )
+from .report import build_report, render_text
 from .report_contract import validate_report
 from .semantic import validate_bundle
 
@@ -21,18 +22,19 @@ from .semantic import validate_bundle
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="resilience-engine",
-        description="Offline resilience configuration foundation (no evaluator yet)",
+        description="Offline resilience evaluation",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     validate = commands.add_parser("validate", help="Validate a single draft document")
     validate.add_argument("path", type=Path, nargs="+")
     validate.add_argument("--format", choices=("text", "json"), default="text")
     for command in ("evaluate", "compare"):
-        pending = commands.add_parser(command, help="Reserved for the separately authorized evaluator")
-        pending.add_argument("inputs", nargs="*")
+        pending = commands.add_parser(command, help="Evaluate validated offline inputs")
+        pending.add_argument("path", type=Path, nargs="*")
+        pending.add_argument("--format", choices=("text", "json"), default="text")
     args = parser.parse_args(argv)
-    if args.command != "validate":
-        print("NOT_IMPLEMENTED: reliability evaluation is not authorized in Stage 1", file=sys.stderr)
+    if not args.path:
+        print("USAGE_ERROR: input documents required", file=sys.stderr)
         return 2
     docs = []
     try:
@@ -53,6 +55,29 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, yaml.YAMLError, RecursionError) as error:
         print(f"PARSE_OR_SCHEMA_ERROR: {error}", file=sys.stderr)
         return 3
+    if args.command != "validate":
+        try:
+            groups = [docs] if args.command == "evaluate" else [docs[i:i+5] for i in range(0, len(docs), 5)]
+            if args.command == "compare" and len(groups) < 2:
+                raise ContractInputError("compare requires at least two five-document bundles")
+            reports = []
+            for group in groups:
+                by_kind = {doc["kind"]: doc for doc in group}
+                required = ("application", "objectives", "architecture", "scenario", "provider_catalog")
+                if len(by_kind) != len(group) or not set(required) <= by_kind.keys() or by_kind.keys() - set(required) - {"pattern_catalog"}:
+                    raise ContractInputError("evaluation requires one document of each required kind")
+                reports.append(build_report(*(by_kind[k] for k in required), by_kind.get("pattern_catalog")))
+            if args.command == "compare":
+                reports.sort(key=lambda report: report["id"])
+                conclusion = "No preferred candidate established; compare objective outcomes and evidence."
+                print(json.dumps({"reports": reports, "conclusion": conclusion}, sort_keys=True)
+                      if args.format == "json" else conclusion + "\n" + "\n\n".join(render_text(r) for r in reports))
+            else:
+                print(json.dumps(reports[0], sort_keys=True) if args.format == "json" else render_text(reports[0]))
+            return 0
+        except ContractInputError as error:
+            print(f"SEM_ERROR: {error}", file=sys.stderr)
+            return 4
     status = "structurally_valid"
     if len(docs) > 1:
         try:

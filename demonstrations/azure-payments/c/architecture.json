@@ -1,0 +1,259 @@
+{
+  "schema_version": "1.0",
+  "kind": "architecture",
+  "id": "candidate-c",
+  "spec": {
+    "application": "payments",
+    "components": [
+      {
+        "id": "dns",
+        "kind": "external",
+        "domains": [
+          "shared-dns"
+        ],
+        "profile": "dns-shared-unknown",
+        "configuration": {}
+      },
+      {
+        "id": "gateway-primary",
+        "kind": "infrastructure",
+        "domains": [
+          "primary"
+        ],
+        "profile": "gateway-zr",
+        "configuration": {
+          "sku": "Standard_v2",
+          "zone-support": true,
+          "zone-redundant": true
+        }
+      },
+      {
+        "id": "sql-primary",
+        "kind": "infrastructure",
+        "domains": [
+          "primary"
+        ],
+        "profile": "sql-failover",
+        "configuration": {
+          "failover-group": true,
+          "failover-policy": "customer"
+        }
+      },
+      {
+        "id": "bus-primary",
+        "kind": "infrastructure",
+        "domains": [
+          "primary"
+        ],
+        "profile": "bus-geo-dr",
+        "configuration": {
+          "tier": "Premium",
+          "geo-mode": "bus-geo-dr"
+        }
+      },
+      {
+        "id": "vault-primary",
+        "kind": "infrastructure",
+        "domains": [
+          "primary"
+        ],
+        "profile": "vault-zr",
+        "configuration": {
+          "zone-support": true
+        }
+      },
+      {
+        "id": "aks-primary-one",
+        "kind": "application",
+        "domains": [
+          "zone-one"
+        ],
+        "profile": "aks-multi",
+        "configuration": {
+          "zone-support": true,
+          "workload-multi-zone": true,
+          "node-pools-multi-zone": true,
+          "stateless": true
+        }
+      },
+      {
+        "id": "aks-primary-two",
+        "kind": "application",
+        "domains": [
+          "zone-two"
+        ],
+        "profile": "aks-multi",
+        "configuration": {
+          "zone-support": true,
+          "workload-multi-zone": true,
+          "node-pools-multi-zone": true,
+          "stateless": true
+        }
+      },
+      {
+        "id": "gateway-secondary",
+        "kind": "infrastructure",
+        "domains": [
+          "secondary-zone"
+        ],
+        "profile": "gateway-zonal",
+        "configuration": {
+          "sku": "Standard_v2",
+          "zone-support": true,
+          "zone-redundant": false
+        }
+      },
+      {
+        "id": "sql-secondary",
+        "kind": "infrastructure",
+        "domains": [
+          "secondary-zone"
+        ],
+        "profile": "sql-failover",
+        "configuration": {
+          "failover-group": true,
+          "failover-policy": "customer"
+        }
+      },
+      {
+        "id": "bus-secondary",
+        "kind": "infrastructure",
+        "domains": [
+          "secondary-zone"
+        ],
+        "profile": "bus-geo-dr",
+        "configuration": {
+          "tier": "Premium",
+          "geo-mode": "bus-geo-dr"
+        }
+      },
+      {
+        "id": "vault-secondary",
+        "kind": "infrastructure",
+        "domains": [
+          "secondary-zone"
+        ],
+        "profile": "vault-zr",
+        "configuration": {
+          "zone-support": true
+        }
+      },
+      {
+        "id": "aks-secondary-one",
+        "kind": "application",
+        "domains": [
+          "secondary-zone"
+        ],
+        "profile": "aks-single",
+        "configuration": {
+          "workload-multi-zone": false
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "capability": "payment",
+        "required": {
+          "all_of": [
+            {
+              "ref": "dns"
+            },
+            {
+              "any_of": [
+                {
+                  "all_of": [
+                    {
+                      "ref": "gateway-primary"
+                    },
+                    {
+                      "any_of": [
+                        {
+                          "ref": "aks-primary-one"
+                        },
+                        {
+                          "ref": "aks-primary-two"
+                        }
+                      ]
+                    },
+                    {
+                      "ref": "sql-primary"
+                    },
+                    {
+                      "ref": "bus-primary"
+                    },
+                    {
+                      "ref": "vault-primary"
+                    }
+                  ]
+                },
+                {
+                  "all_of": [
+                    {
+                      "ref": "gateway-secondary"
+                    },
+                    {
+                      "ref": "aks-secondary-one"
+                    },
+                    {
+                      "ref": "sql-secondary"
+                    },
+                    {
+                      "ref": "bus-secondary"
+                    },
+                    {
+                      "ref": "vault-secondary"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "optional": [],
+        "degraded_states": []
+      }
+    ],
+    "failure_domains": [
+      {
+        "id": "primary",
+        "kind": "region"
+      },
+      {
+        "id": "zone-one",
+        "kind": "zone",
+        "parent": "primary"
+      },
+      {
+        "id": "zone-two",
+        "kind": "zone",
+        "parent": "primary"
+      },
+      {
+        "id": "shared-dns",
+        "kind": "dns"
+      },
+      {
+        "id": "secondary",
+        "kind": "region"
+      },
+      {
+        "id": "secondary-zone",
+        "kind": "zone",
+        "parent": "secondary"
+      }
+    ],
+    "assumptions": [],
+    "evidence": [
+      {
+        "id": "synthetic-population",
+        "provenance": "declared",
+        "description": "Hypothetical one million attempted payments in 30 days; not telemetry"
+      },
+      {
+        "id": "synthetic-plan",
+        "provenance": "assumed",
+        "description": "Illustrative sequential recovery planning estimates, not observations"
+      }
+    ]
+  }
+}

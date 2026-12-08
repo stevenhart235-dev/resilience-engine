@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "kind": "scenario",
+  "id": "b-delayed",
+  "spec": {
+    "architecture": "candidate-b",
+    "failed_components": [
+      "sql-primary"
+    ],
+    "failed_domains": [],
+    "unknown_components": [],
+    "recovery_steps": [
+      {
+        "id": "detect",
+        "seconds": 60,
+        "duration_kind": "estimate",
+        "restoration": "infrastructure",
+        "evidence": [
+          "synthetic-plan"
+        ]
+      },
+      {
+        "id": "decide",
+        "seconds": 30,
+        "duration_kind": "estimate",
+        "restoration": "infrastructure",
+        "evidence": [
+          "synthetic-plan"
+        ]
+      },
+      {
+        "id": "restore",
+        "seconds": 240,
+        "duration_kind": "estimate",
+        "restoration": "infrastructure",
+        "evidence": [
+          "synthetic-plan"
+        ]
+      },
+      {
+        "id": "route",
+        "seconds": 60,
+        "duration_kind": "estimate",
+        "restoration": "application",
+        "evidence": [
+          "synthetic-plan"
+        ]
+      },
+      {
+        "id": "verify",
+        "seconds": 90,
+        "duration_kind": "estimate",
+        "restoration": "business",
+        "evidence": [
+          "synthetic-plan"
+        ]
+      }
+    ],
+    "recovery_observations": [
+      {
+        "capability": "payment",
+        "duration_seconds": null,
+        "duration_kind": "unknown",
+        "business_verified": false,
+        "data_scope": "acknowledged payments and durable events",
+        "data_loss_seconds": null,
+        "loss_kind": "unknown",
+        "evidence": []
+      }
+    ]
+  }
+}

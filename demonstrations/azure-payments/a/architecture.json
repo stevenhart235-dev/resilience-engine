@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "kind": "architecture",
+  "id": "candidate-a",
+  "spec": {
+    "application": "payments",
+    "components": [
+      {
+        "id": "dns",
+        "kind": "external",
+        "domains": [
+          "shared-dns"
+        ],
+        "profile": "dns-shared-unknown",
+        "configuration": {}
+      },
+      {
+        "id": "gateway-primary",
+        "kind": "infrastructure",
+        "domains": [
+          "zone-one"
+        ],
+        "profile": "gateway-zonal",
+        "configuration": {
+          "sku": "Standard_v2",
+          "zone-support": true,
+          "zone-redundant": false
+        }
+      },
+      {
+        "id": "sql-primary",
+        "kind": "infrastructure",
+        "domains": [
+          "zone-one"
+        ],
+        "profile": "sql-local",
+        "configuration": {
+          "tier": "GeneralPurpose",
+          "zone-redundant": false
+        }
+      },
+      {
+        "id": "bus-primary",
+        "kind": "infrastructure",
+        "domains": [
+          "zone-one"
+        ],
+        "profile": "bus-local",
+        "configuration": {
+          "tier": "Premium",
+          "zone-support": true
+        }
+      },
+      {
+        "id": "vault-primary",
+        "kind": "infrastructure",
+        "domains": [
+          "zone-one"
+        ],
+        "profile": "vault-zr",
+        "configuration": {
+          "zone-support": true
+        }
+      },
+      {
+        "id": "aks-primary-one",
+        "kind": "application",
+        "domains": [
+          "zone-one"
+        ],
+        "profile": "aks-single",
+        "configuration": {
+          "workload-multi-zone": false
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "capability": "payment",
+        "required": {
+          "all_of": [
+            {
+              "ref": "dns"
+            },
+            {
+              "all_of": [
+                {
+                  "ref": "gateway-primary"
+                },
+                {
+                  "ref": "aks-primary-one"
+                },
+                {
+                  "ref": "sql-primary"
+                },
+                {
+                  "ref": "bus-primary"
+                },
+                {
+                  "ref": "vault-primary"
+                }
+              ]
+            }
+          ]
+        },
+        "optional": [],
+        "degraded_states": []
+      }
+    ],
+    "failure_domains": [
+      {
+        "id": "primary",
+        "kind": "region"
+      },
+      {
+        "id": "zone-one",
+        "kind": "zone",
+        "parent": "primary"
+      },
+      {
+        "id": "zone-two",
+        "kind": "zone",
+        "parent": "primary"
+      },
+      {
+        "id": "shared-dns",
+        "kind": "dns"
+      }
+    ],
+    "assumptions": [],
+    "evidence": [
+      {
+        "id": "synthetic-population",
+        "provenance": "declared",
+        "description": "Hypothetical one million attempted payments in 30 days; not telemetry"
+      },
+      {
+        "id": "synthetic-plan",
+        "provenance": "assumed",
+        "description": "Illustrative sequential recovery planning estimates, not observations"
+      }
+    ]
+  }
+}

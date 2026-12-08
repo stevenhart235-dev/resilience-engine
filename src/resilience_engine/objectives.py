@@ -22,6 +22,7 @@ class ObjectiveResult:
     recovery_kind: str | None = None
     evidence: tuple[str, ...] = ()
     business_verified: bool = False
+    conditional_status: str | None = None
 
 
 def error_budget(target: Fraction, population: int) -> Fraction:
@@ -93,14 +94,32 @@ def evaluate_objectives(app: Any, objectives: Any, architecture: Any,
                                         measurement_basis=obj["basis"],
                                         window_seconds=obj["window_seconds"])
             # Logical component marginals alone do not establish business success.
-            status = compare_probability(probability, target)
-            if status == SAT:
-                status = UNKNOWN
+            conditional = compare_probability(probability, target)
+            status = UNKNOWN
             result = ObjectiveResult(status, probability.reason or
                                      "logical model only; business success not established",
                                      probability, budget, "seconds" if time else None,
-                                     evidence=probability.evidence)
+                                     evidence=probability.evidence, conditional_status=conditional)
         else:
             result = ObjectiveResult(UNKNOWN, "unsupported objective measurement")
         results[obj["id"]] = result
     return results
+
+@dataclass(frozen=True)
+class RecoverySequence:
+    steps: tuple[tuple[str, int, str, str, tuple[str, ...]], ...]
+    elapsed_seconds: int
+    duration_kind: str
+    business_verified: bool = False
+
+
+def evaluate_recovery_sequence(app: Any, objectives: Any, architecture: Any,
+                               scenario: Any, catalog: Any) -> RecoverySequence:
+    """Declared sequential plan only; no capability-scoped RTO inferred."""
+    validate_bundle(app, objectives, architecture, scenario, catalog)
+    steps = tuple((s["id"], s["seconds"], s["duration_kind"], s["restoration"],
+                   tuple(sorted(s["evidence"]))) for s in scenario["spec"]["recovery_steps"])
+    kinds = {s[2] for s in steps}
+    # Even homogeneous measured steps lack a scoped end-to-end recovery claim.
+    kind = next(iter(kinds)) if len(kinds) == 1 else "mixed" if kinds else "unknown"
+    return RecoverySequence(steps, sum(s[1] for s in steps), kind)

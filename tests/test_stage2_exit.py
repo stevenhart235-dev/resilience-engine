@@ -1,5 +1,7 @@
 """Integrated exit vectors: real CLI and report paths, not helper-only arithmetic."""
 import json
+import socket
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -59,3 +61,41 @@ def test_exit_probability_vectors(provider: str, mode: str, tmp_path: Path,
         assert "capacity and switching" in item["explanation"]
     assert main(["evaluate", *reversed(paths), "--format", "json"]) == 0
     assert capsys.readouterr().out == output
+
+
+def test_offline_and_provenance(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+                                tmp_path: Path) -> None:
+    def forbidden(*args, **kwargs):
+        raise AssertionError("network access during offline evaluation")
+
+    monkeypatch.setattr(socket, "create_connection", forbidden)
+    monkeypatch.setattr(socket, "getaddrinfo", forbidden)
+    monkeypatch.setattr(socket.socket, "connect", forbidden)
+    docs = bundle("azure")
+    evidence = docs[2]["spec"]["evidence"]
+    for kind in ("declared", "assumed", "documented", "measured", "derived"):
+        entry = {"id": "audit-" + kind, "provenance": kind, "description": "Synthetic provenance"}
+        if kind == "derived":
+            entry["inputs"] = ["audit-declared"]
+        evidence.append(entry)
+    docs[3]["spec"]["failed_domains"] = ["shared-dns"]
+    paths = []
+    for i, doc in enumerate(docs):
+        path = tmp_path / f"{i}.json"
+        path.write_text(json.dumps(doc))
+        paths.append(str(path))
+    assert main(["validate", *paths]) == 0
+    capsys.readouterr()
+    assert main(["evaluate", *paths, "--format", "json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert "Failed domains: shared-dns" in report["result"]["findings"]
+    entries = {e["id"]: e for e in report["result"]["evidence"]}
+    for kind in ("declared", "assumed", "documented", "measured", "derived"):
+        assert entries["audit-" + kind]["provenance"] == kind
+    assert entries["audit-derived"]["inputs"] == ["audit-declared"]
+
+
+def test_standalone_dependency_manifest() -> None:
+    manifest = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())
+    assert set(manifest["project"]["dependencies"]) == {"PyYAML>=6,<7", "jsonschema>=4.23,<5"}
+    assert manifest["project"]["scripts"]["resilience-engine"] == "resilience_engine.cli:main"

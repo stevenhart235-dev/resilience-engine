@@ -13,6 +13,7 @@ from resilience_engine.objectives import (
     evaluate_recovery_sequence,
 )
 from resilience_engine.probability import Result
+from resilience_engine.report import build_report, render_text
 
 
 def test_exact_threshold_and_budgets() -> None:
@@ -52,6 +53,13 @@ def test_scoped_recovery(provider: str, kind: str, seconds: int, verified: bool,
     assert results["order-rto"].status == expected
     assert results["order-rpo"].status == SAT
     assert results["order-rto"].business_verified == verified
+    report = build_report(*docs)
+    items = {item["objective"]: item for item in report["result"]["objective_results"]}
+    assert items["order-rto"]["outcome"] == expected
+    assert items["order-rpo"]["outcome"] == SAT
+    assert f"Recovery observation: {seconds}s; {kind}" in items["order-rto"]["explanation"]
+    assert "test-duration" in items["order-rto"]["evidence"]
+    assert items["order-rto"]["explanation"] in render_text(report)
     docs[1]["spec"]["objectives"][5]["data_scope"] = "different records"
     assert evaluate_objectives(*docs)["order-rpo"].status == UNKNOWN
 
@@ -85,6 +93,11 @@ def test_sequence_is_not_verified_recovery(provider: str) -> None:
     assert sequence.duration_kind == "mixed"
     assert [s[0] for s in sequence.steps] == ["detect", "decide", "restore", "route", "verify"]
     assert not sequence.business_verified
+    report = build_report(*docs)
+    assert "Declared recovery plan: 480s; mixed; not verified RTO" in report["result"]["findings"]
+    items = {item["objective"]: item for item in report["result"]["objective_results"]}
+    assert items["order-rto"]["outcome"] == UNKNOWN
+    assert items["order-rpo"]["outcome"] == UNKNOWN
     assert evaluate_objectives(*docs)["order-rto"].status == UNKNOWN
     docs[3]["spec"]["recovery_steps"].reverse()
     assert evaluate_recovery_sequence(*docs).steps == tuple(reversed(sequence.steps))

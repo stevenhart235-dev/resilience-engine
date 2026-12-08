@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "kind": "objectives",
+  "id": "payment-objectives",
+  "spec": {
+    "application": "payments",
+    "objectives": [
+      {
+        "id": "availability-time",
+        "capability": "payment",
+        "kind": "availability",
+        "basis": "time",
+        "window_seconds": 2592000,
+        "target_probability": "0.9999",
+        "success_criteria": [
+          "payment-durable",
+          "event-durable"
+        ]
+      },
+      {
+        "id": "availability-occurrences",
+        "capability": "payment",
+        "kind": "availability",
+        "basis": "occurrences",
+        "window_seconds": 2592000,
+        "target_probability": "0.9999",
+        "success_criteria": [
+          "payment-durable",
+          "event-durable"
+        ]
+      },
+      {
+        "id": "rto",
+        "capability": "payment",
+        "kind": "rto",
+        "target_seconds": 300
+      },
+      {
+        "id": "rpo",
+        "capability": "payment",
+        "kind": "rpo",
+        "target_seconds": 30,
+        "data_scope": "acknowledged payments and durable events"
+      }
+    ]
+  }
+}

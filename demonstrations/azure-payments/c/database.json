@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "kind": "scenario",
+  "id": "c-database",
+  "spec": {
+    "architecture": "candidate-c",
+    "failed_components": [
+      "sql-primary"
+    ],
+    "failed_domains": [],
+    "unknown_components": [
+      "gateway-secondary",
+      "sql-secondary",
+      "bus-secondary",
+      "vault-secondary",
+      "aks-secondary-one"
+    ],
+    "recovery_steps": [],
+    "recovery_observations": [
+      {
+        "capability": "payment",
+        "duration_seconds": null,
+        "duration_kind": "unknown",
+        "business_verified": false,
+        "data_scope": "acknowledged payments and durable events",
+        "data_loss_seconds": null,
+        "loss_kind": "unknown",
+        "evidence": []
+      }
+    ]
+  }
+}

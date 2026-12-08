@@ -1,0 +1,197 @@
+{
+  "schema_version": "1.0",
+  "kind": "provider_catalog",
+  "id": "demo-azure-catalog",
+  "spec": {
+    "version": "0.0-draft",
+    "provider": "azure",
+    "profiles": [
+      {
+        "id": "gateway",
+        "service": "Azure Application Gateway",
+        "configuration": "Synthetic demonstration; no provider validation",
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [],
+        "redundancy": "unknown",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": null,
+        "status": "illustrative",
+        "evidence": [],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown",
+          "active_read": "unknown"
+        }
+      },
+      {
+        "id": "database",
+        "service": "Azure SQL Database",
+        "configuration": "Synthetic demonstration; no provider validation",
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [],
+        "redundancy": "unknown",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": null,
+        "status": "illustrative",
+        "evidence": [],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown",
+          "active_read": "unknown"
+        }
+      },
+      {
+        "id": "queue",
+        "service": "Azure Service Bus",
+        "configuration": "Synthetic demonstration; no provider validation",
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [],
+        "redundancy": "unknown",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": null,
+        "status": "illustrative",
+        "evidence": [],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown",
+          "active_read": "unknown"
+        }
+      },
+      {
+        "id": "secrets",
+        "service": "Azure Key Vault",
+        "configuration": "Synthetic demonstration; no provider validation",
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [],
+        "redundancy": "unknown",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": null,
+        "status": "illustrative",
+        "evidence": [],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown",
+          "active_read": "unknown"
+        }
+      },
+      {
+        "id": "compute",
+        "service": "Azure Kubernetes Service",
+        "configuration": "Synthetic demonstration; no provider validation",
+        "prerequisites": [
+          {
+            "key": "configuration-verified",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [],
+        "redundancy": "unknown",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Application reconnect, endpoint and business verification not established"
+        ],
+        "application_requirements": [
+          "Verify capacity, authentication, routing and data semantics"
+        ],
+        "sla": null,
+        "status": "illustrative",
+        "evidence": [],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown",
+          "active_read": "unknown"
+        }
+      }
+    ],
+    "evidence": []
+  }
+}

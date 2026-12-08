@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "kind": "application",
+  "id": "payments",
+  "spec": {
+    "capabilities": [
+      {
+        "id": "payment",
+        "success_criteria": [
+          "payment-durable",
+          "event-durable"
+        ]
+      }
+    ]
+  }
+}

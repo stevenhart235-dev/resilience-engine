@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "kind": "scenario",
+  "id": "a-zone",
+  "spec": {
+    "architecture": "candidate-a",
+    "failed_components": [
+      "gateway-primary",
+      "sql-primary",
+      "bus-primary",
+      "vault-primary",
+      "aks-primary-one"
+    ],
+    "failed_domains": [
+      "zone-one"
+    ],
+    "unknown_components": [],
+    "recovery_steps": [],
+    "recovery_observations": [
+      {
+        "capability": "payment",
+        "duration_seconds": null,
+        "duration_kind": "unknown",
+        "business_verified": false,
+        "data_scope": "acknowledged payments and durable events",
+        "data_loss_seconds": null,
+        "loss_kind": "unknown",
+        "evidence": []
+      }
+    ]
+  }
+}

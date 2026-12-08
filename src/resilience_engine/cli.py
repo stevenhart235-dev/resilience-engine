@@ -8,13 +8,13 @@ from pathlib import Path
 
 import yaml
 
+from .comparison import compare_bundles, render_comparison
 from .contract_inputs import (
     MAX_DOCUMENT_BYTES,
     ContractInputError,
     parse_document,
     structurally_validate,
 )
-from .comparison import compare_bundles, render_comparison
 from .report import build_report, render_text
 from .report_contract import validate_report
 from .semantic import validate_bundle

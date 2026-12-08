@@ -162,3 +162,10 @@ def test_unverified_or_refuses_even_bounds() -> None:
     assert result.method == "unsupported"
     assert result.bounds is None
     assert result.reason and "capacity and switching" in result.reason
+
+
+def test_supported_equivalent_expressions() -> None:
+    doc = model({"a": "0.999", "b": "0.999", "db": "0.9995"})
+    distributed = {"any_of": [{"all_of": [ref(k), ref("db")]} for k in ("a", "b")]}
+    factored = {"all_of": [ref("db"), {"any_of": [ref("a"), ref("b")]}]}
+    assert calc(doc, distributed).probability == calc(doc, factored).probability == Fraction("0.9994990005")

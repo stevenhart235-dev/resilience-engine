@@ -8,10 +8,11 @@ import yaml
 from test_scenario import bundle
 
 from resilience_engine.cli import main
-from resilience_engine.contract_inputs import ContractInputError
+from resilience_engine.contract_inputs import ContractInputError, structurally_validate
 from resilience_engine.evaluation_context import branch_identities, expression_identity
 from resilience_engine.objectives import evaluate_objectives
-from resilience_engine.report import build_report
+from resilience_engine.report import build_report, render_text
+from resilience_engine.report_contract import validate_report
 
 
 def parallel_fixture(provider: str, independent: bool):
@@ -48,7 +49,22 @@ def test_parallel_context(provider: str, independent: bool) -> None:
     else:
         assert result.probability.bounds == (Fraction("0.999"), Fraction(1))
     assert "synthetic" in result.evidence
-    assert build_report(*docs, context=context)["id"] != build_report(*docs)["id"]
+    report = build_report(*docs, context=context)
+    structurally_validate(report)
+    patterns = json.loads((Path(__file__).parent / "fixtures" / "patterns.json").read_text())
+    validate_report(report, docs[0], docs[1], docs[3], patterns)
+    item = next(o for o in report["result"]["objective_results"] if o["objective"] == "order-availability")
+    assert item["outcome"] == "indeterminate"
+    assert "probability" not in item and "bounds" not in item
+    assert "synthetic" in item["evidence"]
+    assert item["explanation"] in render_text(report)
+    if independent:
+        assert "999999/1000000 (display 0.999999000000)" in item["explanation"]
+        assert "Independence assumptions used: test-ind" in item["explanation"]
+    else:
+        assert "999/1000 (display 0.999000000000)" in item["explanation"]
+        assert "1/1 (display 1.000000000000)" in item["explanation"]
+    assert report["id"] != build_report(*docs)["id"]
     context["spec"]["alternatives"][0]["branches"].pop()
     with pytest.raises(ContractInputError):
         evaluate_objectives(*docs, context)
@@ -68,6 +84,10 @@ def test_occurrence_budget() -> None:
     assert result.budget == 1000 and result.budget_unit == "occurrences"
     assert result.status == "indeterminate"
     assert evaluate_objectives(*docs)[obj["id"]].budget is None
+    report = build_report(*docs, context=context)
+    item = next(o for o in report["result"]["objective_results"] if o["objective"] == obj["id"])
+    assert "Exact error budget: 1000 occurrences" in item["explanation"]
+    assert "synthetic" in item["evidence"]
     context["spec"]["occurrences"][0]["evidence"] = ["missing"]
     with pytest.raises(ContractInputError):
         evaluate_objectives(*docs, context)

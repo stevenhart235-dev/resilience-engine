@@ -52,7 +52,7 @@ def test_math06_07_identity(op: str) -> None:
 
 def test_refusals() -> None:
     expr = {"any_of": [ref("a"), ref("b")]}
-    assert calc(model({"a": "0.9", "b": "0.9"}, False), expr).probability is None
+    assert calc(model({"a": "0.9", "b": "0.9"}, False), expr).method == "bounded"
     doc = model({"a": "0.9", "b": "0.9"})
     assert calc(doc, expr, False).probability is None
     doc["spec"]["components"][1]["window_seconds"] = 200
@@ -78,3 +78,58 @@ def test_exact_invariants(a: int, b: int, c: int) -> None:
         doc2 = model({"a": decimal(max(a, c)), "b": decimal(b)})
         q = calc(doc2, expr).probability
         assert q is not None and q >= p
+
+
+@pytest.mark.parametrize("op,expected", [
+    ("all_of", ("0.998", "0.999")), ("any_of", ("0.999", "1"))])
+def test_math04_05_frechet(op: str, expected: tuple[str, str]) -> None:
+    result = calc(model({"a": "0.999", "b": "0.999"}, False), {op: [ref("a"), ref("b")]})
+    assert result.method == "bounded"
+    assert result.bounds == tuple(map(Fraction, expected))
+    assert result.probability is None
+    assert result.evidence == ("ev",)
+    assert not result.assumptions
+
+
+def test_bounds_refusals() -> None:
+    doc = model(dict.fromkeys("abc", "0.9"), False)
+    assert calc(doc, {"all_of": [ref(k) for k in "abc"]}).method == "unsupported"
+    assert calc(doc, {"all_of": [ref("a"), {"any_of": [ref("b"), ref("c")]}]}).method == "unsupported"
+    doc["spec"]["components"][0].pop("probability")
+    assert calc(doc, {"all_of": [ref("a"), ref("b")]}).method == "unsupported"
+
+
+def test_contradictory_independence() -> None:
+    doc = model({"a": "0.9", "b": "0.9"})
+    doc["spec"]["failure_domains"] = [{"id": "shared", "kind": "region"}]
+    for component in doc["spec"]["components"]:
+        component["domains"] = ["shared"]
+    expr = {"all_of": [ref("a"), ref("b")]}
+    assert calc(doc, expr).method == "unsupported"
+    doc["spec"]["assumptions"] = []
+    assert calc(doc, expr).method == "bounded"
+
+
+@given(st.integers(0, 100), st.integers(0, 100), st.integers(0, 100))
+def test_frechet_properties(a: int, b: int, c: int) -> None:
+    def decimal(n: int) -> str:
+        return f"{n // 100}.{n % 100:02d}"
+    values = {"a": decimal(a), "b": decimal(b)}
+    for op in ("all_of", "any_of"):
+        expr = {op: [ref("a"), ref("b")]}
+        result = calc(model(values, False), expr)
+        assert result.bounds is not None
+        lo, hi = result.bounds
+        assert 0 <= lo <= hi <= 1
+        assert result == calc(model(values, False), {op: [ref("b"), ref("a")]})
+        exact = calc(model(values), expr).probability
+        assert exact is not None and lo <= exact <= hi
+        larger = calc(model({"a": decimal(max(a, c)), "b": decimal(b)}, False), expr)
+        assert larger.bounds is not None
+        assert lo <= larger.bounds[0] and hi <= larger.bounds[1]
+        # Each endpoint admits a nonnegative joint distribution with the given marginals.
+        p, q = Fraction(a, 100), Fraction(b, 100)
+        for endpoint in (lo, hi):
+            intersection = endpoint if op == "all_of" else p + q - endpoint
+            cells = (intersection, p - intersection, q - intersection, 1 - p - q + intersection)
+            assert min(cells) >= 0 and sum(cells) == 1

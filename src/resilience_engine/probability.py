@@ -1,4 +1,4 @@
-"""Bounded exact independent-event calculations; no provider or bounds logic."""
+"""Exact independent-event calculations and two-event dependence bounds."""
 from dataclasses import dataclass
 from fractions import Fraction
 from math import prod
@@ -20,6 +20,14 @@ class Result:
     probability: Fraction | None
     reason: str | None
     assumptions: tuple[str, ...] = ()
+    bounds: tuple[Fraction, Fraction] | None = None
+    evidence: tuple[str, ...] = ()
+
+    @property
+    def method(self) -> str:
+        if self.probability is not None:
+            return "exact"
+        return "bounded" if self.bounds is not None else "unsupported"
 
 
 def combine(op: str, nodes: list[Node]) -> Node:
@@ -70,6 +78,7 @@ def calculate(architecture: dict[str, Any], expression: dict[str, Any], *,
     cache: dict[str, Node] = {}
     used: set[str] = set()
     steps = 0
+    referenced: set[str] = set()
 
     def expand(expr: dict[str, Any]) -> Node:
         nonlocal steps
@@ -129,6 +138,7 @@ def calculate(architecture: dict[str, Any], expression: dict[str, Any], *,
                     and assumption["rationale"].strip()
                     and assumption["evidence"]
                     and set(assumption["evidence"]) <= evidence.keys()):
+                referenced.update(assumption["evidence"])
                 used.add(identity)
                 return
         raise Unsupported("applicable mutual independence not established")
@@ -144,6 +154,7 @@ def calculate(architecture: dict[str, Any], expression: dict[str, Any], *,
                     or component.get("measurement_population") != measurement_population
                     or window_seconds <= 0):
                 raise Unsupported("missing or incompatible probability evidence/context")
+            referenced.update(component["evidence"])
             p = Fraction(component["probability"])
             if not 0 <= p <= 1:
                 raise Unsupported("probability outside unit interval")
@@ -163,6 +174,23 @@ def calculate(architecture: dict[str, Any], expression: dict[str, Any], *,
         return result
 
     try:
-        return Result(evaluate(expand(expression)), None, tuple(sorted(used)))
+        node = expand(expression)
+        # Bounds are deliberately limited to two distinct atomic events.
+        op, children = node
+        if op in ("all_of", "any_of") and len(children) == 2 and all(
+                child[0] == "ref" for child in children):
+            keys = identities(node)
+            applicable = [a for a in assumptions.values() if keys <= set(a["components"])]
+            if not applicable:
+                # Shared exposure is permitted for unknown dependence, but malformed
+                # domain hierarchies are not.
+                for key in keys:
+                    exposure(key)
+                a, b = (evaluate(child) for child in children)
+                lo, hi = ((max(Fraction(0), a + b - 1), min(a, b)) if op == "all_of"
+                          else (max(a, b), min(Fraction(1), a + b)))
+                return Result(None, None, bounds=(lo, hi), evidence=tuple(sorted(referenced)))
+        return Result(evaluate(node), None, tuple(sorted(used)), evidence=tuple(sorted(referenced)))
     except (Unsupported, RecursionError) as error:
-        return Result(None, str(error) if isinstance(error, Unsupported) else "dependency depth limit")
+        return Result(None, str(error) if isinstance(error, Unsupported) else "dependency depth limit",
+                      tuple(sorted(used)), evidence=tuple(sorted(referenced)))

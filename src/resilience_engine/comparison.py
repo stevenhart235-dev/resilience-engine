@@ -3,6 +3,7 @@ from typing import Any
 
 from .canonical import fingerprint, normalize
 from .contract_inputs import ContractInputError
+from .evaluation_context import validate_context
 from .objectives import evaluate_objectives
 from .report import build_report, render_text
 from .semantic import validate_bundle
@@ -10,7 +11,7 @@ from .semantic import validate_bundle
 KINDS = ("application", "objectives", "architecture", "scenario", "provider_catalog")
 
 
-def compare_bundles(groups: list[list[Any]]) -> dict[str, Any]:
+def compare_bundles(groups: list[list[Any]], contexts: list[Any] | None = None) -> dict[str, Any]:
     if len(groups) < 2:
         raise ContractInputError("compare requires two or more bundles")
     bundles = []
@@ -23,12 +24,21 @@ def compare_bundles(groups: list[list[Any]]) -> dict[str, Any]:
         bundles.append(bundle)
     if len({b[2]["id"] for b in bundles}) != len(bundles):
         raise ContractInputError("duplicate comparison candidate identity")
+    context_by_candidate: dict[str, Any] = {}
+    for context in contexts or []:
+        key = context["spec"]["architecture"]
+        if key in context_by_candidate or key not in {b[2]["id"] for b in bundles}:
+            raise ContractInputError("duplicate or unmatched comparison context")
+        context_by_candidate[key] = context
+    for app, objectives, architecture, scenario, catalog in bundles:
+        validate_context(context_by_candidate.get(architecture["id"]), app, objectives, architecture)
     reports = []
     rows: dict[str, list[dict[str, Any]]] = {}
     for app, objectives, architecture, scenario, catalog in sorted(bundles, key=lambda b: b[2]["id"]):
-        report = build_report(app, objectives, architecture, scenario, catalog)
+        context = context_by_candidate.get(architecture['id'])
+        report = build_report(app, objectives, architecture, scenario, catalog, context=context)
         reports.append(report)
-        results = evaluate_objectives(app, objectives, architecture, scenario, catalog)
+        results = evaluate_objectives(app, objectives, architecture, scenario, catalog, context)
         definitions = {o["id"]: o for o in normalize(objectives)["spec"]["objectives"]}
         for item in report["result"]["objective_results"]:
             key = item["objective"]

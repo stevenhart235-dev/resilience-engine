@@ -15,6 +15,7 @@ from .contract_inputs import (
     parse_document,
     structurally_validate,
 )
+from .evaluation_context import validate_context
 from .report import build_report, render_text
 from .report_contract import validate_report
 from .semantic import validate_bundle
@@ -59,17 +60,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.command != "validate":
         try:
             if args.command == "compare":
-                if len(docs) < 10 or len(docs) % 5:
+                base = [d for d in docs if d["kind"] != "evaluation_context"]
+                contexts = [d for d in docs if d["kind"] == "evaluation_context"]
+                if len(base) < 10 or len(base) % 5:
                     raise ContractInputError("compare requires complete five-document bundles")
-                comparison = compare_bundles([docs[i:i+5] for i in range(0, len(docs), 5)])
+                comparison = compare_bundles([base[i:i+5] for i in range(0, len(base), 5)], contexts)
                 print(json.dumps(comparison, sort_keys=True) if args.format == "json" else render_comparison(comparison))
             else:
                 by_kind = {doc["kind"]: doc for doc in docs}
                 required_kinds = {"application", "objectives", "architecture", "scenario", "provider_catalog"}
-                if len(by_kind) != len(docs) or not required_kinds <= by_kind.keys() or by_kind.keys() - required_kinds - {"pattern_catalog"}:
+                if len(by_kind) != len(docs) or not required_kinds <= by_kind.keys() or by_kind.keys() - required_kinds - {"pattern_catalog", "evaluation_context"}:
                     raise ContractInputError("evaluation requires one document of each required kind")
                 report = build_report(by_kind["application"], by_kind["objectives"], by_kind["architecture"],
-                                      by_kind["scenario"], by_kind["provider_catalog"], by_kind.get("pattern_catalog"))
+                                      by_kind["scenario"], by_kind["provider_catalog"], by_kind.get("pattern_catalog"),
+                                      by_kind.get("evaluation_context"))
                 print(json.dumps(report, sort_keys=True) if args.format == "json" else render_text(report))
             return 0
         except ContractInputError as error:
@@ -80,11 +84,13 @@ def main(argv: list[str] | None = None) -> int:
         try:
             by_kind = {doc["kind"]: doc for doc in docs}
             required = {"application", "objectives", "architecture", "scenario", "provider_catalog"}
-            optional = {"pattern_catalog", "evaluation_report"}
+            optional = {"pattern_catalog", "evaluation_report", "evaluation_context"}
             if len(by_kind) != len(docs) or not required <= by_kind.keys() or by_kind.keys() - required - optional:
                 raise ContractInputError("bundle requires one document of each required kind")
             validate_bundle(*(by_kind[k] for k in
                               ("application", "objectives", "architecture", "scenario", "provider_catalog")))
+            validate_context(by_kind.get("evaluation_context"), by_kind["application"],
+                             by_kind["objectives"], by_kind["architecture"])
             if "evaluation_report" in by_kind:
                 if "pattern_catalog" not in by_kind:
                     raise ContractInputError("report validation requires pattern catalog")

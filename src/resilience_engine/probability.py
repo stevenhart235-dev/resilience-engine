@@ -141,7 +141,7 @@ def calculate(architecture: dict[str, Any], expression: dict[str, Any], *,
                 referenced.update(assumption["evidence"])
                 used.add(identity)
                 return
-        raise Unsupported("applicable mutual independence not established")
+        raise Unsupported("applicable mutual independence not established: missing or invalid scope, rationale or evidence")
 
     def evaluate(node: Node) -> Fraction:
         op, value = node
@@ -181,6 +181,10 @@ def calculate(architecture: dict[str, Any], expression: dict[str, Any], *,
                 child[0] == "ref" for child in children):
             keys = identities(node)
             applicable = [a for a in assumptions.values() if keys <= set(a["components"])]
+            # A partial declaration touching these events is not silently treated
+            # as absence of an independence claim.
+            if not applicable and any(keys & set(a["components"]) for a in assumptions.values()):
+                raise Unsupported("incomplete independence assumption for requested events")
             if not applicable:
                 # Shared exposure is permitted for unknown dependence, but malformed
                 # domain hierarchies are not.

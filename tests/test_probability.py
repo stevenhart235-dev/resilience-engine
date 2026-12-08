@@ -133,3 +133,32 @@ def test_frechet_properties(a: int, b: int, c: int) -> None:
             intersection = endpoint if op == "all_of" else p + q - endpoint
             cells = (intersection, p - intersection, q - intersection, 1 - p - q + intersection)
             assert min(cells) >= 0 and sum(cells) == 1
+
+
+@pytest.mark.parametrize("op", ["all_of", "any_of"])
+def test_independence_distinctions(op: str) -> None:
+    expr = {op: [ref("a"), ref("b")]}
+    values = {"a": "0.8", "b": "0.9"}
+    assert calc(model(values, False), expr).method == "bounded"
+    exact = calc(model(values), expr)
+    assert exact.method == "exact"
+    assert exact.probability == Fraction("0.72" if op == "all_of" else "0.98")
+    assert exact.assumptions == ("ind",)
+    assert exact.evidence == ("ev",)
+    for field, value in (("evidence", []), ("evidence", ["missing"]),
+                         ("rationale", " "), ("components", ["a"]),
+                         ("components", ["a", "b", "missing"])):
+        doc = model(values)
+        doc["spec"]["assumptions"][0][field] = value
+        result = calc(doc, expr)
+        assert result.method == "unsupported"
+        assert result.bounds is None and result.probability is None
+        assert result.reason and "independence" in result.reason
+
+
+def test_unverified_or_refuses_even_bounds() -> None:
+    result = calc(model({"a": "0.8", "b": "0.9"}, False),
+                  {"any_of": [ref("a"), ref("b")]}, False)
+    assert result.method == "unsupported"
+    assert result.bounds is None
+    assert result.reason and "capacity and switching" in result.reason

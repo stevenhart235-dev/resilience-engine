@@ -4,6 +4,7 @@ from fractions import Fraction
 from typing import Any
 
 from . import __version__
+from .applicability import provider_findings
 from .canonical import fingerprint, normalize, serialize
 from .contract_inputs import structurally_validate
 from .objectives import evaluate_objectives, evaluate_recovery_sequence
@@ -39,6 +40,7 @@ def build_report(app: Any, objectives: Any, architecture: Any, scenario: Any,
                 "Logical states are not verified capacity, switching or business recovery.",
                 "Failed domains: " + ", ".join(states.failed_domains),
                 "Exposed components: " + ", ".join(states.exposed_components)]
+    findings.extend(provider_findings(architecture, catalog))
     if context is not None:
         findings.append("Supplementary context: " + serialize(normalize(context)))
     for key, value in states.local_states.items():

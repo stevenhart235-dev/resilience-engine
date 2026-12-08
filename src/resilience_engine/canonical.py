@@ -6,16 +6,63 @@ from typing import Any
 from .contract_inputs import structurally_validate
 
 UNORDERED = frozenset({
-    "components", "bindings", "failure_domains", "assumptions", "evidence", "profiles",
-    "capabilities", "objectives", "capability_states", "objective_results", "patterns",
-    "domains", "optional", "unavailable", "satisfied_criteria", "success_criteria",
-    "failed_components", "failed_domains", "unknown_components", "all_of", "any_of",
-    "inputs", "prerequisites", "operation_dependencies", "claims", "degraded_states",
-    "operations", "failure_exposure", "application_requirements", "recovery_limitations",
-    "recovery_observations", "findings", "recommendations", "triggers",
-    "contraindications", "technologies", "tradeoffs",
+    "result.capability_states",
+    "result.capability_states.*.evidence",
+    "result.evidence",
+    "result.evidence.*.inputs",
+    "result.findings",
+    "result.objective_results",
+    "result.objective_results.*.evidence",
+    "result.recommendations",
+    "spec.assumptions",
+    "spec.assumptions.*.components",
+    "spec.assumptions.*.evidence",
+    "spec.bindings",
+    "spec.bindings.*.degraded_states",
+    "spec.bindings.*.degraded_states.*.satisfied_criteria",
+    "spec.bindings.*.degraded_states.*.unavailable",
+    "spec.bindings.*.optional",
+    "spec.capabilities",
+    "spec.capabilities.*.success_criteria",
+    "spec.components",
+    "spec.components.*.domains",
+    "spec.components.*.evidence",
+    "spec.components.*.operation_dependencies",
+    "spec.components.*.operations",
+    "spec.evidence",
+    "spec.evidence.*.inputs",
+    "spec.failed_components",
+    "spec.failed_domains",
+    "spec.failure_domains",
+    "spec.objectives",
+    "spec.objectives.*.success_criteria",
+    "spec.patterns",
+    "spec.patterns.*.contraindications",
+    "spec.patterns.*.prerequisites",
+    "spec.patterns.*.technologies",
+    "spec.patterns.*.tradeoffs",
+    "spec.patterns.*.triggers",
+    "spec.profiles",
+    "spec.profiles.*.application_requirements",
+    "spec.profiles.*.evidence",
+    "spec.profiles.*.failure_exposure",
+    "spec.profiles.*.prerequisites",
+    "spec.profiles.*.recovery_limitations",
+    "spec.recovery_observations",
+    "spec.recovery_observations.*.claims",
+    "spec.recovery_observations.*.evidence",
+    "spec.recovery_steps.*.evidence",
+    "spec.unknown_components",
 })
-DECIMALS = frozenset({"probability", "target_probability", "target_value", "decimal", "commitment"})
+DECIMALS = frozenset({
+    "result.objective_results.*.bounds.lower.decimal",
+    "result.objective_results.*.bounds.upper.decimal",
+    "result.objective_results.*.probability.decimal",
+    "spec.components.*.probability",
+    "spec.objectives.*.target_probability",
+    "spec.objectives.*.target_value",
+    "spec.profiles.*.sla.commitment",
+})
 
 
 def serialize(value: Any) -> str:
@@ -30,8 +77,8 @@ def normalize(value: Any, key: str = "", path: tuple[str, ...] = ()) -> Any:
         return {k: normalize(v, k, (*path, k)) for k, v in value.items()}
     if isinstance(value, list):
         items = [normalize(v, path=(*path, "*")) for v in value]
-        return sorted(items, key=serialize) if key in UNORDERED and path[:1] in (("spec",), ("result",)) else items
-    if isinstance(value, str) and key in DECIMALS and path[:1] in (("spec",), ("result",)) and "." in value:
+        return sorted(items, key=serialize) if ".".join(path) in UNORDERED or (key in ("all_of", "any_of") and path[:2] in (("spec", "components"), ("spec", "bindings"))) else items
+    if isinstance(value, str) and ".".join(path) in DECIMALS and "." in value:
         return value.rstrip("0").rstrip(".")
     return value
 

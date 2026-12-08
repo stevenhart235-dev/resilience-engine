@@ -1,0 +1,766 @@
+{
+  "schema_version": "1.0",
+  "kind": "provider_catalog",
+  "id": "azure-payments-catalog",
+  "spec": {
+    "version": "1.0",
+    "provider": "azure",
+    "profiles": [
+      {
+        "id": "gateway-zonal",
+        "service": "Azure Application Gateway v2",
+        "configuration": "gateway-zonal",
+        "prerequisites": [
+          {
+            "key": "sku",
+            "equals": "Standard_v2"
+          },
+          {
+            "key": "zone-support",
+            "equals": true
+          },
+          {
+            "key": "zone-redundant",
+            "equals": false
+          }
+        ],
+        "failure_exposure": [
+          "zone",
+          "region"
+        ],
+        "redundancy": "none",
+        "failover": {
+          "initiation": "none",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "not-applicable",
+          "scope": "none",
+          "data": "none"
+        },
+        "recovery_limitations": [
+          "Single-zone gateway does not protect against zone loss."
+        ],
+        "application_requirements": [
+          "Verify backend health and capacity."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "gateway-zonal-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "gateway-zr",
+        "service": "Azure Application Gateway v2",
+        "configuration": "gateway-zr",
+        "prerequisites": [
+          {
+            "key": "sku",
+            "equals": "Standard_v2"
+          },
+          {
+            "key": "zone-support",
+            "equals": true
+          },
+          {
+            "key": "zone-redundant",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "automatic",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "not-applicable",
+          "scope": "none",
+          "data": "none"
+        },
+        "recovery_limitations": [
+          "Gateway zone protection does not establish backend resilience."
+        ],
+        "application_requirements": [
+          "Verify backend placement and capacity."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "gateway-zr-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "aks-single",
+        "service": "Azure Kubernetes Service",
+        "configuration": "aks-single",
+        "prerequisites": [
+          {
+            "key": "workload-multi-zone",
+            "equals": false
+          }
+        ],
+        "failure_exposure": [
+          "zone",
+          "region"
+        ],
+        "redundancy": "none",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Control plane resilience does not protect a single-zone workload."
+        ],
+        "application_requirements": [
+          "Verify workload placement and storage."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "aks-single-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "aks-multi",
+        "service": "Azure Kubernetes Service",
+        "configuration": "aks-multi",
+        "prerequisites": [
+          {
+            "key": "zone-support",
+            "equals": true
+          },
+          {
+            "key": "workload-multi-zone",
+            "equals": true
+          },
+          {
+            "key": "node-pools-multi-zone",
+            "equals": true
+          },
+          {
+            "key": "stateless",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "not-applicable",
+          "scope": "none",
+          "data": "none"
+        },
+        "recovery_limitations": [
+          "Control plane resilience is separate; surviving capacity is not established."
+        ],
+        "application_requirements": [
+          "Verify pod distribution and routing."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "aks-multi-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "sql-local",
+        "service": "Azure SQL Database",
+        "configuration": "sql-local",
+        "prerequisites": [
+          {
+            "key": "tier",
+            "equals": "GeneralPurpose"
+          },
+          {
+            "key": "zone-redundant",
+            "equals": false
+          }
+        ],
+        "failure_exposure": [
+          "zone",
+          "region"
+        ],
+        "redundancy": "none",
+        "failover": {
+          "initiation": "automatic",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "records"
+        },
+        "recovery_limitations": [
+          "Local HA does not establish zone protection."
+        ],
+        "application_requirements": [
+          "Verify reconnect and retry."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "sql-local-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "sql-zr",
+        "service": "Azure SQL Database",
+        "configuration": "sql-zr",
+        "prerequisites": [
+          {
+            "key": "tier",
+            "equals": "GeneralPurpose"
+          },
+          {
+            "key": "zone-support",
+            "equals": true
+          },
+          {
+            "key": "zone-redundant",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "automatic",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "synchronous",
+          "scope": "zone",
+          "data": "records"
+        },
+        "recovery_limitations": [
+          "Zone redundancy protects committed records against zone failure, not regional loss."
+        ],
+        "application_requirements": [
+          "Verify application reconnect and event durability."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "sql-zr-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "sql-failover",
+        "service": "Azure SQL Database",
+        "configuration": "sql-failover",
+        "prerequisites": [
+          {
+            "key": "failover-group",
+            "equals": true
+          },
+          {
+            "key": "failover-policy",
+            "equals": "customer"
+          }
+        ],
+        "failure_exposure": [
+          "shared-dependencies"
+        ],
+        "redundancy": "regional",
+        "failover": {
+          "initiation": "customer",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "asynchronous",
+          "scope": "cross-region",
+          "data": "records"
+        },
+        "recovery_limitations": [
+          "Forced failover can lose unreplicated records; no business RPO bound."
+        ],
+        "application_requirements": [
+          "Verify listener endpoints and replication lag."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "sql-failover-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "bus-local",
+        "service": "Azure Service Bus",
+        "configuration": "bus-local",
+        "prerequisites": [
+          {
+            "key": "tier",
+            "equals": "Premium"
+          },
+          {
+            "key": "zone-support",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "automatic",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "synchronous",
+          "scope": "zone",
+          "data": "messages"
+        },
+        "recovery_limitations": [
+          "Regional protection requires a separate feature."
+        ],
+        "application_requirements": [
+          "Verify client recovery."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "bus-local-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "bus-geo-dr",
+        "service": "Azure Service Bus",
+        "configuration": "bus-geo-dr",
+        "prerequisites": [
+          {
+            "key": "tier",
+            "equals": "Premium"
+          },
+          {
+            "key": "geo-mode",
+            "equals": "bus-geo-dr"
+          }
+        ],
+        "failure_exposure": [
+          "shared-dependencies"
+        ],
+        "redundancy": "regional",
+        "failover": {
+          "initiation": "customer",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "metadata-only",
+          "scope": "cross-region",
+          "data": "metadata"
+        },
+        "recovery_limitations": [
+          "Messages are not replicated; namespace recovery does not recover payment events."
+        ],
+        "application_requirements": [
+          "Verify secondary networking, RBAC, capacity and client recovery."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "bus-geo-dr-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "bus-geo-sync",
+        "service": "Azure Service Bus",
+        "configuration": "bus-geo-sync",
+        "prerequisites": [
+          {
+            "key": "tier",
+            "equals": "Premium"
+          },
+          {
+            "key": "geo-mode",
+            "equals": "bus-geo-sync"
+          }
+        ],
+        "failure_exposure": [
+          "shared-dependencies"
+        ],
+        "redundancy": "regional",
+        "failover": {
+          "initiation": "customer",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "synchronous",
+          "scope": "cross-region",
+          "data": "messages"
+        },
+        "recovery_limitations": [
+          "Forced promotion and application recovery require separate verification."
+        ],
+        "application_requirements": [
+          "Verify secondary networking, RBAC, capacity and client recovery."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "bus-geo-sync-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "bus-geo-async",
+        "service": "Azure Service Bus",
+        "configuration": "bus-geo-async",
+        "prerequisites": [
+          {
+            "key": "tier",
+            "equals": "Premium"
+          },
+          {
+            "key": "geo-mode",
+            "equals": "bus-geo-async"
+          }
+        ],
+        "failure_exposure": [
+          "shared-dependencies"
+        ],
+        "redundancy": "regional",
+        "failover": {
+          "initiation": "customer",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "asynchronous",
+          "scope": "cross-region",
+          "data": "messages"
+        },
+        "recovery_limitations": [
+          "Unreplicated messages can be lost during forced promotion."
+        ],
+        "application_requirements": [
+          "Verify secondary networking, RBAC, capacity and client recovery."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "bus-geo-async-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "vault-zr",
+        "service": "Azure Key Vault",
+        "configuration": "vault-zr",
+        "prerequisites": [
+          {
+            "key": "zone-support",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "region"
+        ],
+        "redundancy": "zonal",
+        "failover": {
+          "initiation": "automatic",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "zone",
+          "data": "objects"
+        },
+        "recovery_limitations": [
+          "Zone resilience is managed; regional recovery is separate."
+        ],
+        "application_requirements": [
+          "Retry transient failures."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "vault-zr-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "vault-paired",
+        "service": "Azure Key Vault",
+        "configuration": "vault-paired",
+        "prerequisites": [
+          {
+            "key": "managed-pair-supported",
+            "equals": true
+          }
+        ],
+        "failure_exposure": [
+          "shared-dependencies"
+        ],
+        "redundancy": "regional",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "asynchronous",
+          "scope": "cross-region",
+          "data": "objects"
+        },
+        "recovery_limitations": [
+          "Microsoft-managed failover can be delayed and operations restricted."
+        ],
+        "application_requirements": [
+          "Verify secret availability and recovery timing."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "vault-paired-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "dns-public",
+        "service": "Azure DNS",
+        "configuration": "dns-public",
+        "prerequisites": [
+          {
+            "key": "implementation",
+            "equals": "azure-public"
+          }
+        ],
+        "failure_exposure": [
+          "shared-dependencies"
+        ],
+        "redundancy": "regional",
+        "failover": {
+          "initiation": "none",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "cross-region",
+          "data": "metadata"
+        },
+        "recovery_limitations": [
+          "Public authoritative DNS does not monitor application health or switch endpoints."
+        ],
+        "application_requirements": [
+          "Verify delegation, TTL and independent traffic routing."
+        ],
+        "sla": null,
+        "status": "validated",
+        "evidence": [
+          "dns-public-doc"
+        ],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      },
+      {
+        "id": "dns-shared-unknown",
+        "service": "Azure DNS",
+        "configuration": "Unspecified shared DNS",
+        "prerequisites": [],
+        "failure_exposure": [
+          "shared-dns"
+        ],
+        "redundancy": "unknown",
+        "failover": {
+          "initiation": "unknown",
+          "routing": "unknown",
+          "maximum_duration_seconds": null
+        },
+        "replication": {
+          "mode": "unknown",
+          "scope": "unknown",
+          "data": "unknown"
+        },
+        "recovery_limitations": [
+          "Implementation unspecified"
+        ],
+        "application_requirements": [],
+        "sla": null,
+        "status": "illustrative",
+        "evidence": [],
+        "operations": {
+          "standby_read": "unknown",
+          "standby_write": "unknown"
+        },
+        "review_date": "2026-12-08"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "gateway-zonal-doc",
+        "provenance": "documented",
+        "description": "Single-zone gateway does not protect against zone loss.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-application-gateway-v2"
+      },
+      {
+        "id": "gateway-zr-doc",
+        "provenance": "documented",
+        "description": "Gateway zone protection does not establish backend resilience.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-application-gateway-v2"
+      },
+      {
+        "id": "aks-single-doc",
+        "provenance": "documented",
+        "description": "Control plane resilience does not protect a single-zone workload.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-aks"
+      },
+      {
+        "id": "aks-multi-doc",
+        "provenance": "documented",
+        "description": "Control plane resilience is separate; surviving capacity is not established.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-aks"
+      },
+      {
+        "id": "sql-local-doc",
+        "provenance": "documented",
+        "description": "Local HA does not establish zone protection.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database"
+      },
+      {
+        "id": "sql-zr-doc",
+        "provenance": "documented",
+        "description": "Zone redundancy protects committed records against zone failure, not regional loss.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database"
+      },
+      {
+        "id": "sql-failover-doc",
+        "provenance": "documented",
+        "description": "Forced failover can lose unreplicated records; no business RPO bound.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database"
+      },
+      {
+        "id": "bus-local-doc",
+        "provenance": "documented",
+        "description": "Regional protection requires a separate feature.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus"
+      },
+      {
+        "id": "bus-geo-dr-doc",
+        "provenance": "documented",
+        "description": "Messages are not replicated; namespace recovery does not recover payment events.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus"
+      },
+      {
+        "id": "bus-geo-sync-doc",
+        "provenance": "documented",
+        "description": "Forced promotion and application recovery require separate verification.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus"
+      },
+      {
+        "id": "bus-geo-async-doc",
+        "provenance": "documented",
+        "description": "Unreplicated messages can be lost during forced promotion.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus"
+      },
+      {
+        "id": "vault-zr-doc",
+        "provenance": "documented",
+        "description": "Zone resilience is managed; regional recovery is separate.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault"
+      },
+      {
+        "id": "vault-paired-doc",
+        "provenance": "documented",
+        "description": "Microsoft-managed failover can be delayed and operations restricted.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault"
+      },
+      {
+        "id": "dns-public-doc",
+        "provenance": "documented",
+        "description": "Public authoritative DNS does not monitor application health or switch endpoints.",
+        "source": "https://learn.microsoft.com/en-us/azure/reliability/reliability-dns-public"
+      }
+    ]
+  }
+}

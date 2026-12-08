@@ -6,13 +6,38 @@ from .canonical import serialize
 from .contract_inputs import ContractInputError, structurally_validate
 
 
-def expression_identity(expr: Any) -> str:
+def expression_identity(expr: Any, components: dict[str, Any]) -> str:
     def canonical(node: Any) -> Any:
         if "ref" in node:
             return node
         op, children = next(iter(node.items()))
         return {op: sorted((canonical(c) for c in children), key=serialize)}
-    return "sha256:" + hashlib.sha256(serialize(canonical(expr)).encode()).hexdigest()
+    reachable: dict[str, Any] = {}
+
+    def visit(node: Any) -> None:
+        if "ref" in node:
+            key = node["ref"]
+            if key in reachable:
+                return
+            component = components[key]
+            required = component.get("requires")
+            reachable[key] = {
+                "requires": canonical(required) if required is not None else None,
+                "operation_dependencies": sorted(
+                    ({"operation": op["operation"], "requires": canonical(op["requires"])}
+                     for op in component.get("operation_dependencies", [])), key=serialize),
+            }
+            if required is not None:
+                visit(required)
+            for op in component.get("operation_dependencies", []):
+                visit(op["requires"])
+            return
+        for child in next(iter(node.values())):
+            visit(child)
+
+    visit(expr)
+    return "sha256:" + hashlib.sha256(
+        serialize({"root": canonical(expr), "reachable": reachable}).encode()).hexdigest()
 
 
 def branch_identities(expr: Any, components: dict[str, Any]) -> list[str]:
@@ -26,11 +51,13 @@ def branch_identities(expr: Any, components: dict[str, Any]) -> list[str]:
                 visited.add(key)
                 if "requires" in components[key]:
                     walk(components[key]["requires"])
+                for op in components[key].get("operation_dependencies", []):
+                    walk(op["requires"])
             return
         op, children = next(iter(node.items()))
         for child in children:
             if op == "any_of":
-                branches.add(expression_identity(child))
+                branches.add(expression_identity(child, components))
             walk(child)
     walk(expr)
     return sorted(branches)
@@ -68,7 +95,7 @@ def validate_context(context: Any, app: Any, objectives: Any, architecture: Any)
         cap = entry["capability"]
         check_refs(entry)
         expr = bindings.get(cap)
-        if expr is None or entry["expression"] != expression_identity(expr):
+        if expr is None or entry["expression"] != expression_identity(expr, components):
             raise ContractInputError("alternative expression mismatch")
         branches = branch_identities(expr, components)
         if not branches or set(entry["branches"]) != set(branches):

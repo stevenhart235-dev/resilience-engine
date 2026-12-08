@@ -3,7 +3,12 @@ from fractions import Fraction
 import pytest
 
 from resilience_engine.objectives import (
-    FAIL, SAT, UNKNOWN, compare_probability, error_budget, evaluate_objectives,
+    FAIL,
+    SAT,
+    UNKNOWN,
+    compare_probability,
+    error_budget,
+    evaluate_objectives,
 )
 from resilience_engine.probability import Result
 from test_scenario import bundle

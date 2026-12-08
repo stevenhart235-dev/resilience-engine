@@ -1,5 +1,6 @@
 """Strong Kleene evaluation of validated, candidate-scoped dependencies."""
 from collections.abc import Callable, Iterable, Mapping
+from copy import deepcopy
 from enum import Enum
 from typing import Any
 
@@ -48,7 +49,7 @@ class DependencyEvaluator:
 
     def __init__(self, components: Mapping[str, Mapping[str, Any]],
                  states: Mapping[str, Truth]) -> None:
-        self._components = dict(components)
+        self._components = {key: deepcopy(dict(value)) for key, value in components.items()}
         self._states = dict(states)
         self._cache: dict[str, Truth] = {}
         self._active: set[str] = set()

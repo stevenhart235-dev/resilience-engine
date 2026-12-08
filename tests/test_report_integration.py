@@ -7,6 +7,7 @@ from test_cli_bundle import paths
 from test_scenario import bundle
 
 from resilience_engine.cli import main
+from resilience_engine.comparison import compare_bundles
 from resilience_engine.contract_inputs import structurally_validate
 from resilience_engine.report import build_report, render_text
 from resilience_engine.report_contract import validate_report
@@ -91,3 +92,64 @@ def test_comparison_alignment_and_boundaries(capsys: pytest.CaptureFixture[str])
     assert main(["compare", *paths("azure"), *paths("azure")]) == 4
     assert main(["compare", *paths("azure"), *paths("aws")[:-1], paths("aws")[0]]) == 4
     assert not capsys.readouterr().out
+
+
+@pytest.mark.parametrize("provider", ["azure", "aws"])
+def test_report_bounds_assumptions_and_refusal(provider: str) -> None:
+    docs = bundle(provider)
+    arch = docs[2]["spec"]
+    arch["evidence"].extend([
+        {"id": "marginal", "provenance": "declared", "description": "Synthetic marginals"},
+        {"id": "ind-proof", "provenance": "assumed", "description": "Synthetic independence"},
+    ])
+    arch["components"].extend([
+        {"id": key, "kind": "application", "domains": [], "probability": "0.9999999999999",
+         "measurement_basis": "time", "window_seconds": 2592000, "evidence": ["marginal"]}
+        for key in ("test-a", "test-b")
+    ])
+    arch["assumptions"] = []
+    binding = next(b for b in arch["bindings"] if b["capability"] == "order")
+    binding["required"] = {"all_of": [{"ref": "test-a"}, {"ref": "test-b"}]}
+
+    def item():
+        report = build_report(*docs)
+        structurally_validate(report)
+        validate_report(report, docs[0], docs[1], docs[3],
+                        json.loads((FIXTURES / "patterns.json").read_text()))
+        result = next(o for o in report["result"]["objective_results"] if o["objective"] == "order-availability")
+        assert result["outcome"] == "indeterminate"
+        assert "probability" not in result and "bounds" not in result
+        assert result["explanation"] in render_text(report)
+        return result
+
+    bounded = item()
+    assert "4999999999999/5000000000000 (display 0.999999999999)" in bounded["explanation"]
+    assert "9999999999999/10000000000000 (display 1.000000000000)" in bounded["explanation"]
+    assert bounded["evidence"] == ["marginal"]
+    arch["assumptions"] = [{"id": "test-ind", "kind": "mutual-independence",
+                            "components": ["test-a", "test-b"], "rationale": "Synthetic test",
+                            "evidence": ["ind-proof"]}]
+    exact = item()
+    assert "99999999999980000000000001/100000000000000000000000000" in exact["explanation"]
+    assert "Independence assumptions used: test-ind" in exact["explanation"]
+    assert exact["evidence"] == ["ind-proof", "marginal"]
+    binding["required"] = {"any_of": [{"ref": "test-a"}, {"ref": "test-b"}]}
+    refused = item()
+    assert refused["method_status"] == "unsupported"
+    assert "capacity and switching" in refused["explanation"]
+
+
+def test_incompatible_comparison_and_isolation() -> None:
+    azure = bundle("azure")
+    aws = bundle("aws")
+    baseline = build_report(*azure)
+    objective = next(o for o in aws[1]["spec"]["objectives"] if o["id"] == "order-availability")
+    objective["target_probability"] = "0.95"
+    comparison = compare_bundles([list(azure), list(aws)])
+    row = next(o for o in comparison["objectives"] if o["objective"] == "order-availability")
+    assert not row["comparable_definition"]
+    assert "incompatible" in row["uncertainty"]
+    assert comparison["conclusion"].startswith("No preferred candidate")
+    assert baseline in comparison["reports"]
+    assert build_report(*azure) == baseline
+    assert comparison == compare_bundles([list(aws), list(azure)])

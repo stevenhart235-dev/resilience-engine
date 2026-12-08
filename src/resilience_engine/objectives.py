@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
 
+from .evaluation_context import validate_context
 from .probability import Result, calculate
 from .semantic import index, validate_bundle
 
@@ -72,8 +73,9 @@ def recovery(objective: dict[str, Any], observations: list[dict[str, Any]]) -> O
 
 
 def evaluate_objectives(app: Any, objectives: Any, architecture: Any,
-                        scenario: Any, catalog: Any) -> dict[str, ObjectiveResult]:
+                        scenario: Any, catalog: Any, context: Any = None) -> dict[str, ObjectiveResult]:
     validate_bundle(app, objectives, architecture, scenario, catalog)
+    alternatives, occurrences = validate_context(context, app, objectives, architecture)
     bindings = index(architecture["spec"]["bindings"], "capability")
     caps = index(app["spec"]["capabilities"])
     results = {}
@@ -84,22 +86,29 @@ def evaluate_objectives(app: Any, objectives: Any, architecture: Any,
         elif kind == "availability":
             target = Fraction(obj["target_probability"])
             time = obj["basis"] == "time"
-            budget = error_budget(target, obj["window_seconds"]) if time else None
+            occurrence = occurrences.get(obj["id"])
+            alternative = alternatives.get(obj["id"])
+            budget = error_budget(target, obj["window_seconds"]) if time else (
+                error_budget(target, occurrence["count"]) if occurrence is not None else None)
             # No schema field establishes an occurrence count or population binding.
             # Do not substitute elapsed seconds for occurrences.
-            if not time or set(obj["success_criteria"]) != set(caps[obj["capability"]]["success_criteria"]):
+            if (not time and occurrence is None) or set(obj["success_criteria"]) != set(caps[obj["capability"]]["success_criteria"]):
                 probability = Result(None, "unsupported occurrence population or partial success criteria")
             else:
                 probability = calculate(architecture, bindings[obj["capability"]]["required"],
                                         measurement_basis=obj["basis"],
-                                        window_seconds=obj["window_seconds"])
+                                        window_seconds=obj["window_seconds"],
+                                        measurement_population=occurrence["population"] if occurrence else None,
+                                        alternatives_verified=alternative is not None)
             # Logical component marginals alone do not establish business success.
             conditional = compare_probability(probability, target)
             status = UNKNOWN
             result = ObjectiveResult(status, probability.reason or
                                      "logical model only; business success not established",
-                                     probability, budget, "seconds" if time else None,
-                                     evidence=probability.evidence, conditional_status=conditional)
+                                     probability, budget, "seconds" if time else "occurrences" if occurrence else None,
+                                     evidence=tuple(sorted(set(probability.evidence) | set(
+                                         occurrence["evidence"] if occurrence else []) | set(
+                                         alternative["evidence"] if alternative else []))), conditional_status=conditional)
         else:
             result = ObjectiveResult(UNKNOWN, "unsupported objective measurement")
         results[obj["id"]] = result

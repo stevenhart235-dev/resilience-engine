@@ -75,6 +75,8 @@ def test_offline_and_provenance(monkeypatch: pytest.MonkeyPatch, capsys: pytest.
     evidence = docs[2]["spec"]["evidence"]
     for kind in ("declared", "assumed", "documented", "measured", "derived"):
         entry = {"id": "audit-" + kind, "provenance": kind, "description": "Synthetic provenance"}
+        if kind in ("documented", "measured"):
+            entry["source"] = "Synthetic test fixture; not real-world evidence"
         if kind == "derived":
             entry["inputs"] = ["audit-declared"]
         evidence.append(entry)

@@ -18,14 +18,16 @@ def fraction_text(value: Fraction, rounding: str = "nearest") -> str:
 
 
 def build_report(app: Any, objectives: Any, architecture: Any, scenario: Any,
-                 catalog: Any, patterns: Any = None) -> dict[str, Any]:
+                 catalog: Any, patterns: Any = None, context: Any = None) -> dict[str, Any]:
     app, objectives, architecture, scenario, catalog = (
         normalize(doc) for doc in (app, objectives, architecture, scenario, catalog))
     states = evaluate_scenario(app, objectives, architecture, scenario, catalog)
-    results = evaluate_objectives(app, objectives, architecture, scenario, catalog)
+    results = evaluate_objectives(app, objectives, architecture, scenario, catalog, context)
     sequence = evaluate_recovery_sequence(app, objectives, architecture, scenario, catalog)
-    digest = hashlib.sha256(serialize([fingerprint(d) for d in
-                            (app, objectives, architecture, scenario)]).encode()).hexdigest()
+    inputs = [fingerprint(d) for d in (app, objectives, architecture, scenario)]
+    if context is not None:
+        inputs.append(fingerprint(context))
+    digest = hashlib.sha256(serialize(inputs).encode()).hexdigest()
     catalogs = {catalog["id"]: fingerprint(catalog)}
     if patterns is not None:
         catalogs[patterns["id"]] = fingerprint(patterns)
@@ -37,6 +39,8 @@ def build_report(app: Any, objectives: Any, architecture: Any, scenario: Any,
                 "Logical states are not verified capacity, switching or business recovery.",
                 "Failed domains: " + ", ".join(states.failed_domains),
                 "Exposed components: " + ", ".join(states.exposed_components)]
+    if context is not None:
+        findings.append("Supplementary context: " + serialize(normalize(context)))
     for key, value in states.local_states.items():
         findings.append(f"Component {key}: local={value.name}; dependencies={states.dependency_states[key].name}")
     findings.append(f"Declared recovery plan: {sequence.elapsed_seconds}s; {sequence.duration_kind}; not verified RTO")

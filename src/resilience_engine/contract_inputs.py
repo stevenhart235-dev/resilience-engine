@@ -18,7 +18,7 @@ MAX_DOCUMENT_BYTES = 1_000_000
 MAX_NESTING_DEPTH = 64
 KINDS = frozenset({
     "application", "objectives", "architecture", "scenario",
-    "provider_catalog", "pattern_catalog", "evaluation_report",
+    "provider_catalog", "pattern_catalog", "evaluation_report", "evaluation_context",
 })
 
 
